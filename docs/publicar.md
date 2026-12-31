@@ -15,3 +15,9 @@
    URLs; em Sign In / Providers, desligar "Allow new users to sign up".
 4. **Dono:** criar a conta em `/criar-conta` (ou Authentication > Users > Add user) e depois rodar
    `supabase/scripts/tornar-dono.sql` (se a conta veio de `/criar-conta`, ela já tem perfil: basta ativar a empresa e marcar `dono_plataforma`).
+
+## Aviso por e-mail de conta nova
+
+Criar conta no https://resend.com **com o mesmo e-mail do dono da plataforma** (sem domínio próprio, o Resend só entrega
+para o e-mail da própria conta), gerar uma API key com permissão "Sending access" e cadastrar `RESEND_API_KEY` na Vercel
+(Secret). Fazer Redeploy.

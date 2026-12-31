@@ -1,8 +1,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { avisarContaNova } from "@/lib/aviso-email";
 import { cadastrarConta } from "@/lib/data/clientes";
 import { dentroDoLimite, LIMITES, MSG_LIMITE } from "@/lib/limite";
+import { origemDoSite } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 
 export type EstadoConta = { erro: string; valores: { nome: string; responsavel: string; email: string; telefone: string } } | null;
@@ -19,6 +22,9 @@ export async function criarContaAction(_: EstadoConta, form: FormData): Promise<
 
   const r = await cadastrarConta({ ...valores, senha });
   if (!r.ok) return { erro: r.erro, valores };
+
+  const origem = await origemDoSite();
+  after(() => avisarContaNova(valores, origem)); // depois da resposta: a pessoa não espera o envio
 
   const { error } = await (await createClient()).auth.signInWithPassword({ email: valores.email.toLowerCase(), password: senha });
   redirect(error ? "/login" : "/acesso-suspenso");
