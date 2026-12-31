@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "../supabase/admin";
-import { setoresValidos, type Setor } from "../setores";
+import { PACOTES, setoresValidos, type Setor } from "../setores";
 import { salvarLogo } from "./logo";
 import { criarUsuarioComConvite } from "./usuarios";
 
@@ -18,6 +18,8 @@ export type Cliente = {
   email: string;
   telefone: string;
   ativa: boolean;
+  /** Criou a própria conta e ninguém liberou ainda (com o acesso fechado, ninguém consegue ter entrado) */
+  aguardando: boolean;
   sitePublico: boolean;
   setores: Setor[];
   criadoEm: string;
@@ -43,6 +45,7 @@ const mapCliente = (e: Linha): Cliente => ({
   email: e.email,
   telefone: e.telefone,
   ativa: e.ativa,
+  aguardando: !e.ativa && e.perfis.every((p) => !p.ultimo_acesso),
   sitePublico: e.site_publico,
   setores: setoresValidos(e.setores),
   criadoEm: e.created_at,
@@ -88,6 +91,52 @@ export async function criarCliente(d: Dados & { responsavel: string }) {
   }
   const logo = await salvarLogo(data.id, d.logo);
   return { ok: true as const, id: data.id as string, linkAtivacao: u.data.linkAtivacao, avisoLogo: logo.ok ? undefined : logo.erro };
+}
+
+/**
+ * Conta criada pela própria pessoa em /criar-conta. Nasce fechada (ativa = false): a RLS não devolve nada para ela até o
+ * dono da plataforma liberar. O e-mail não é conferido, por isso a liberação é que garante quem é.
+ */
+export async function cadastrarConta(d: { nome: string; responsavel: string; email: string; telefone: string; senha: string }) {
+  const c = campos({ ...d, emissor: "", documento: "", endereco: "", logo: "", setores: PACOTES[0].setores });
+  if (c.erro !== undefined) return { ok: false as const, erro: c.erro === "Informe o nome do cliente." ? "Informe o nome do evento ou da empresa." : c.erro };
+  const responsavel = d.responsavel.trim();
+  if (responsavel.length < 3) return { ok: false as const, erro: "Informe o seu nome." };
+  if (d.telefone.replace(/\D/g, "").length < 10) return { ok: false as const, erro: "Informe o telefone com DDD." };
+  if ([d.nome, d.responsavel, d.email, d.telefone].some((v) => v.length > 120)) return { ok: false as const, erro: "Algum campo ficou grande demais." };
+  if (d.senha.length < 8 || d.senha.length > 72) return { ok: false as const, erro: "A senha precisa ter de 8 a 72 caracteres." };
+
+  const falha = { ok: false as const, erro: "Não foi possível criar a conta agora. Tente de novo em alguns minutos." };
+  const admin = createAdminClient();
+  const u = await admin.auth.admin.createUser({ email: c.campos.email, password: d.senha, email_confirm: true, user_metadata: { nome: responsavel } });
+  if (u.error) {
+    if (u.error.code === "email_exists") return { ok: false as const, erro: "Já existe uma conta com este e-mail. Entre com a sua senha ou use “Esqueceu a senha?”." };
+    if (u.error.code === "weak_password") return { ok: false as const, erro: "Escolha uma senha mais forte." };
+    console.error("[criar-conta] usuário:", u.error.message);
+    return falha;
+  }
+  const id = u.data.user.id;
+  const e = await banco().from("empresas").insert({ ...c.campos, ativa: false }).select("id").single();
+  const p = e.error ? e : await banco().from("perfis").insert({ id, empresa_id: e.data.id, nome: responsavel, papel: "ADMIN", ativo: true });
+  if (p.error) {
+    // Desfaz só o que acabou de ser criado aqui, para a pessoa poder tentar de novo com o mesmo e-mail
+    console.error("[criar-conta] cadastro:", p.error.message);
+    if (e.data) await banco().from("empresas").delete().eq("id", e.data.id);
+    await admin.auth.admin.deleteUser(id);
+    return falha;
+  }
+  return { ok: true as const };
+}
+
+/** A conta da pessoa logada ainda espera a primeira liberação? */
+export async function contaAguardando(usuarioId: string) {
+  const { data } = await banco().from("perfis").select("ultimo_acesso, empresa:empresas(ativa)").eq("id", usuarioId).maybeSingle();
+  const l = data as unknown as { ultimo_acesso: string | null; empresa: { ativa: boolean } | null } | null;
+  return !!l?.empresa && !l.empresa.ativa && !l.ultimo_acesso;
+}
+
+export async function contasAguardando() {
+  return (await clientes()).filter((c) => c.aguardando).length;
 }
 
 export async function atualizarCliente(id: string, d: Dados) {

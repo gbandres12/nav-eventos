@@ -13,5 +13,5 @@
    Não criar `SITE_PUBLICO`, `PAGAMENTO_SIMULADO` nem `AGENCIA_SESSAO_SECRET`: ausentes, essas partes ficam desligadas.
 3. **Supabase > Authentication:** em URL Configuration, pôr o endereço da Vercel em Site URL e `<endereço>/**` em Redirect
    URLs; em Sign In / Providers, desligar "Allow new users to sign up".
-4. **Dono:** Authentication > Users > Add user (e-mail e senha, "Auto Confirm User" marcado) e depois rodar
-   `supabase/scripts/tornar-dono.sql` com o e-mail, o nome e a plataforma.
+4. **Dono:** criar a conta em `/criar-conta` (ou Authentication > Users > Add user) e depois rodar
+   `supabase/scripts/tornar-dono.sql` (se a conta veio de `/criar-conta`, ela já tem perfil: basta ativar a empresa e marcar `dono_plataforma`).

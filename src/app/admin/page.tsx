@@ -9,6 +9,7 @@ import { pedidosAConferir } from "@/lib/data/pedidos";
 import { dateShort, dateTime, label, money, time, weekday } from "@/lib/format";
 import { periodoMes } from "@/lib/periodo";
 import { usuarioAtual } from "@/lib/auth";
+import { contasAguardando } from "@/lib/data/clientes";
 import { PrimeirosPassos } from "@/components/admin/primeiros-passos";
 
 export const metadata = { title: "Painel" };
@@ -17,13 +18,14 @@ export default async function Painel({ searchParams }: PageProps<"/admin">) {
   const { mes } = await searchParams;
   const user = await usuarioAtual();
   const per = periodoMes(mes);
-  const [r, proximas, ultimos, encPend, aConferir, linhas] = await Promise.all([
+  const [r, proximas, ultimos, encPend, aConferir, linhas, novasContas] = await Promise.all([
     resumoDoMes(per.inicio, per.fim, per.dias, per.mes),
     proximasViagensPainel(5),
     ultimosPedidos(7),
     encomendasPendentes(),
     pedidosAConferir(),
     listarLinhas(),
+    user?.donoPlataforma ? contasAguardando() : 0,
   ]);
   const temEncomendas = !!user?.setores.includes("ENCOMENDAS");
   const nomeLinha = (id: string) => linhas.find((l) => l.id === id)?.nome ?? "";
@@ -37,6 +39,14 @@ export default async function Painel({ searchParams }: PageProps<"/admin">) {
       />
 
       {user?.papel === "ADMIN" && <PrimeirosPassos setores={user.setores} />}
+
+      {novasContas > 0 && (
+        <Link href="/admin/clientes" className="mb-6 flex items-center gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-900 hover:bg-amber-100">
+          <BellRing size={20} className="shrink-0" />
+          <span className="flex-1 text-sm"><strong>{novasContas} {novasContas === 1 ? "conta nova" : "contas novas"}</strong> esperando a sua liberação.</span>
+          <span className="text-sm font-semibold">Ver →</span>
+        </Link>
+      )}
 
       {aConferir > 0 && (
         <Link href="/admin/pedidos?status=CONFERIR" className="mb-6 flex items-center gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-900 hover:bg-amber-100">

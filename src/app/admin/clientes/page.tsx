@@ -9,7 +9,8 @@ export const metadata = { title: "Clientes" };
 
 export default async function Clientes() {
   await garantirAcesso("/admin/clientes");
-  const lista = await clientes();
+  // Quem espera liberação vem primeiro
+  const lista = (await clientes()).sort((a, b) => Number(b.aguardando) - Number(a.aguardando));
   return (
     <>
       <PageHeader title="Clientes" subtitle="Quem usa o sistema e quais setores cada um tem liberados"
@@ -21,7 +22,7 @@ export default async function Clientes() {
               <span className="font-semibold">{c.nome}</span>
               <span className="text-sm text-slate-500">{c.administradores[0]?.nome ?? "Sem administrador"}</span>
               <span className="ml-auto text-sm text-slate-500">{c.setores.length === SETORES.length ? "Todos os setores" : `${c.setores.length} de ${SETORES.length} setores`}</span>
-              <Badge status={c.ativa ? "ATIVA" : "INATIVA"} />
+              {c.aguardando ? <Badge status="AGUARDANDO_PAGAMENTO">Aguardando liberação</Badge> : <Badge status={c.ativa ? "ATIVA" : "INATIVA"} />}
             </Link>
           </li>
         ))}

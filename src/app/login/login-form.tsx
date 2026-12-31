@@ -86,13 +86,17 @@ export function LoginForm() {
         {isPending ? "Acessando..." : "Entrar no sistema"}
       </button>
 
+      <Link href="/criar-conta" className="btn w-full border border-rio-200 bg-white py-3 text-base font-bold text-rio-700 hover:bg-rio-50">
+        Criar conta
+      </Link>
+
       <div className="border-t border-slate-100 pt-3 text-center space-y-2">
         <Link
           href="/primeiro-acesso"
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-rio-700 hover:text-rio-900 transition"
         >
           <KeyRound size={14} className="text-rio-600" />
-          Primeiro acesso? Ative sua conta aqui
+          Recebeu um convite? Ative sua conta aqui
         </Link>
 
       </div>

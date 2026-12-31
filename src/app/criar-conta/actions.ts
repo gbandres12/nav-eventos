@@ -1,0 +1,25 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { cadastrarConta } from "@/lib/data/clientes";
+import { dentroDoLimite, LIMITES, MSG_LIMITE } from "@/lib/limite";
+import { createClient } from "@/lib/supabase/server";
+
+export type EstadoConta = { erro: string; valores: { nome: string; responsavel: string; email: string; telefone: string } } | null;
+
+export async function criarContaAction(_: EstadoConta, form: FormData): Promise<EstadoConta> {
+  const s = (k: string) => String(form.get(k) ?? "").trim();
+  const valores = { nome: s("nome"), responsavel: s("responsavel"), email: s("email"), telefone: s("telefone") };
+  const senha = String(form.get("senha") ?? "");
+
+  // Campo escondido: gente não vê, robô preenche
+  if (s("site")) return { erro: "Não foi possível criar a conta.", valores };
+  if (senha !== String(form.get("confirmar") ?? "")) return { erro: "As duas senhas não são iguais.", valores };
+  if (!(await dentroDoLimite(LIMITES.criarConta))) return { erro: MSG_LIMITE, valores };
+
+  const r = await cadastrarConta({ ...valores, senha });
+  if (!r.ok) return { erro: r.erro, valores };
+
+  const { error } = await (await createClient()).auth.signInWithPassword({ email: valores.email.toLowerCase(), password: senha });
+  redirect(error ? "/login" : "/acesso-suspenso");
+}
