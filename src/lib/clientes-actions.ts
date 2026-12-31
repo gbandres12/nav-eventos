@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import type { Estado } from "./admin-actions";
 import { invalidarCatalogo } from "./cache";
-import { alterarSituacaoCliente, atualizarCliente, criarCliente } from "./data/clientes";
+import { alterarSituacaoCliente, atualizarCliente, criarCliente, recusarConta } from "./data/clientes";
 import { reenviarConvite } from "./data/usuarios";
 import { exigirDono } from "./sessao";
 
@@ -41,6 +41,15 @@ export async function situacaoClienteAction(_: Estado, form: FormData): Promise<
   invalidarCatalogo();
   revalidatePath("/admin", "layout");
   return { ok: ativa ? "Acesso liberado." : "Acesso suspenso." };
+}
+
+export async function recusarContaAction(_: Estado, form: FormData): Promise<Estado> {
+  const a = await exigirDono();
+  if (a.erro !== undefined) return { erro: a.erro };
+  const r = await recusarConta(String(form.get("id") ?? ""));
+  if (!r.ok) return { erro: r.erro };
+  revalidatePath("/admin", "layout");
+  return { ok: "Pedido recusado." };
 }
 
 export async function novoLinkClienteAction(_: Estado, form: FormData): Promise<Estado> {

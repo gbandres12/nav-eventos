@@ -33,7 +33,7 @@ export async function avisarContaNova(d: { nome: string; responsavel: string; em
         to: para,
         subject: `Conta nova esperando liberação: ${d.nome.replace(/\s+/g, " ")}`,
         text: `${linhas.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nFale com a pessoa antes de liberar. Para liberar: ${link}`,
-        html: `<p>Uma pessoa criou uma conta e espera a sua liberação.</p><p>${linhas.map(([k, v]) => `<strong>${k}:</strong> ${escapar(v)}`).join("<br>")}</p><p>Fale com a pessoa antes de liberar.</p><p><a href="${escapar(link)}">Abrir Clientes</a></p>`,
+        html: `<p>Uma pessoa criou uma conta e espera a sua liberação.</p><p>${linhas.map(([k, v]) => `<strong>${k}:</strong> ${escapar(v)}`).join("<br>")}</p><p>Fale com a pessoa antes de liberar.</p><p><a href="${escapar(link)}">Aprovar ou recusar</a></p>`,
       }),
     });
     if (!r.ok) console.error("[aviso-email] recusado:", r.status, (await r.text()).slice(0, 300));

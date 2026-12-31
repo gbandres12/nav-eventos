@@ -16,13 +16,19 @@ export async function loginAction(
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password,
   });
 
   if (error) {
     return { erro: "E-mail ou senha incorretos. Verifique suas credenciais." };
+  }
+
+  // O dono da plataforma começa pela visão master
+  if (redirectTo === "/admin") {
+    const { data: perfil } = await supabase.from("perfis").select("dono_plataforma").eq("id", data.user.id).maybeSingle();
+    if ((perfil as { dono_plataforma?: boolean } | null)?.dono_plataforma) redirect("/admin/clientes");
   }
 
   redirect(/^\/(?![\/\\])/.test(redirectTo) ? redirectTo : "/admin");

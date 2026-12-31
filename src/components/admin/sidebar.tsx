@@ -70,6 +70,7 @@ const ICONE_RELATORIO: Record<string, Item["i"]> = {
 };
 
 const GRUPOS: Grupo[] = [
+  { t: null, itens: [{ href: "/admin/clientes", l: "Visão master", i: Building2 }] },
   {
     t: null,
     itens: [
@@ -138,7 +139,6 @@ const GRUPOS: Grupo[] = [
       { href: "/admin/configuracoes", l: "Configurações", i: Settings },
     ],
   },
-  { t: "Plataforma", i: Building2, itens: [{ href: "/admin/clientes", l: "Clientes", i: Building2 }] },
 ];
 
 export function Sidebar({ acesso, empresa }: { acesso: Acesso; empresa: { nome: string; logoUrl?: string } }) {

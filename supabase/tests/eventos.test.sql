@@ -1,7 +1,7 @@
 -- Evento: ida e volta, pacote, caravana, troca de poltrona, a receber, despesas e separação entre organizadores.
 begin;
 create extension if not exists pgtap;
-select plan(39);
+select plan(42);
 
 insert into auth.users (id, email, aud, role) values
   ('e0000000-0000-0000-0000-00000000000a', 'ev_a@teste.com', 'authenticated', 'authenticated'),
@@ -106,11 +106,17 @@ select throws_ok($$select public.criar_pedido_evento(pg_temp.venda(pg_temp.viage
 select throws_ok(format('select public.receber_pedido(%L, %L)', (select v->>'codigo' from t where chave = 'p1'), 'PIX'), 'P0001', 'Pedido não encontrado.', 'B não recebe pedido de A');
 select throws_ok(format($$insert into public.despesas (viagem_id, descricao, valor) values (%L, 'Invasão', 1)$$, (select v->>'ida' from t where chave = 'viagens')), '42501', null, 'B não lança despesa em viagem de A');
 select throws_ok($$insert into public.pacotes (empresa_id, nome, valor) values ('e1000000-0000-0000-0000-00000000000a', 'Falso', 1)$$, '42501', null, 'B não cria pacote para A');
+select throws_ok('select * from public.resumo_plataforma()', '42501', null, 'cliente não chama o resumo da plataforma');
 
 reset role;
 set local role anon;
 set local "request.jwt.claims" = '{"role": "anon"}';
 select throws_ok($$select public.criar_pedido_evento('{}')$$, '42501', null, 'visitante não chama a venda');
+
+select throws_ok('select * from public.resumo_plataforma()', '42501', null, 'visitante não chama o resumo da plataforma');
+reset role;
+select is((select vendido from public.resumo_plataforma() where empresa_id = 'e1000000-0000-0000-0000-00000000000a'),
+  (select sum(valor + taxa_embarque) from public.passagens where empresa_id = 'e1000000-0000-0000-0000-00000000000a' and status in ('EMITIDA', 'EMBARCADA', 'NAO_COMPARECEU')), 'resumo soma só as passagens pagas do cliente');
 
 select * from finish();
 rollback;

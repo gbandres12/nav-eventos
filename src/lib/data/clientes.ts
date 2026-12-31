@@ -135,6 +135,32 @@ export async function contaAguardando(usuarioId: string) {
   return !!l?.empresa && !l.empresa.ativa && !l.ultimo_acesso;
 }
 
+export type NumerosCliente = { lanchas: number; viagens: number; proximaSaida?: string; passagens: number; vendido: number; ultimaVenda?: string };
+
+/** Totais de cada cliente para a visão master, por id da empresa */
+export async function numerosDosClientes(): Promise<Map<string, NumerosCliente>> {
+  const { data, error } = await banco().rpc("resumo_plataforma");
+  if (error) throw new Error(`Não foi possível somar os clientes: ${error.message}`);
+  type L = { empresa_id: string; lanchas: number; viagens: number; proxima_saida: string | null; passagens: number; vendido: number; ultima_venda: string | null };
+  return new Map((data as L[]).map((l) => [l.empresa_id, {
+    lanchas: Number(l.lanchas), viagens: Number(l.viagens), proximaSaida: l.proxima_saida ?? undefined,
+    passagens: Number(l.passagens), vendido: Number(l.vendido), ultimaVenda: l.ultima_venda ?? undefined,
+  }]));
+}
+
+/** Recusa um pedido de acesso: apaga a conta, que nunca foi usada. Quem já foi liberado um dia só pode ser suspenso. */
+export async function recusarConta(id: string) {
+  const c = await cliente(id);
+  const { count, error } = await banco().from("embarcacoes").select("id", { count: "exact", head: true }).eq("empresa_id", id);
+  if (!c?.aguardando || error || count) return { ok: false as const, erro: "Esta conta não está aguardando liberação." };
+  const { data: perfis } = await banco().from("perfis").select("id").eq("empresa_id", id);
+  // ativa = false de novo no filtro: se alguém liberar no mesmo instante, nada é apagado
+  const r = await banco().from("empresas").delete().eq("id", id).eq("ativa", false).select("id");
+  if (r.error || !r.data.length) return { ok: false as const, erro: "Não foi possível recusar a conta." };
+  for (const p of perfis ?? []) await createAdminClient().auth.admin.deleteUser(p.id as string);
+  return { ok: true as const };
+}
+
 export async function contasAguardando() {
   return (await clientes()).filter((c) => c.aguardando).length;
 }
