@@ -8,7 +8,7 @@ export default async function Embarque() {
   await garantirAcesso("/admin/embarque");
   return (
     <>
-      <PageHeader title="Validação de embarque" subtitle="Leia o QR Code do bilhete no portão. Cada bilhete só pode ser usado uma vez." />
+      <PageHeader title="Validação de embarque" subtitle="Leia o QR Code do bilhete com a câmera do celular. Cada bilhete só pode ser usado uma vez." />
       <EmbarqueForm />
     </>
   );
