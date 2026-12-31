@@ -153,33 +153,33 @@ select is(
   'anon lê view empresa_publica'
 );
 
-select is(
-  (select count(*)::int from public.passagens where id in ('00000021-1111-1111-1111-111111111111', '00000022-2222-2222-2222-222222222222')),
-  0,
+select throws_ok(
+  'select 1 from public.passagens',
+  '42501', null,
   'anon NÃO lê passagens'
 );
 
-select is(
-  (select count(*)::int from public.pedidos where id in ('d1111111-1111-1111-1111-111111111111', 'd2222222-2222-2222-2222-222222222222')),
-  0,
+select throws_ok(
+  'select 1 from public.pedidos',
+  '42501', null,
   'anon NÃO lê pedidos'
 );
 
-select is(
-  (select count(*)::int from public.clientes where id = 'cc111111-1111-1111-1111-111111111111'),
-  0,
+select throws_ok(
+  'select 1 from public.clientes',
+  '42501', null,
   'anon NÃO lê clientes'
 );
 
-select is(
-  (select count(*)::int from public.pagamentos where id in ('ee000001-1111-1111-1111-111111111111', 'ee000002-2222-2222-2222-222222222222')),
-  0,
+select throws_ok(
+  'select 1 from public.pagamentos',
+  '42501', null,
   'anon NÃO lê pagamentos'
 );
 
-select is(
-  (select count(*)::int from public.encomendas where id = 'ee111111-1111-1111-1111-111111111111'),
-  0,
+select throws_ok(
+  'select 1 from public.encomendas',
+  '42501', null,
   'anon NÃO lê encomendas'
 );
 
