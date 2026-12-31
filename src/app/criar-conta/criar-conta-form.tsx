@@ -5,7 +5,8 @@ import { useActionState } from "react";
 import { criarContaAction } from "./actions";
 
 const CAMPOS = [
-  { name: "nome", label: "Nome do evento ou da empresa", placeholder: "Ex.: Festa do Boi 2027", autoComplete: "organization" },
+  { name: "nome", label: "Nome do evento", placeholder: "Ex.: Festa do Boi 2027", autoComplete: "off" },
+  { name: "empresa", label: "Nome da empresa que organiza", placeholder: "Ex.: Expresso Turismo (ou o seu nome)", autoComplete: "organization" },
   { name: "responsavel", label: "Seu nome", placeholder: "Nome e sobrenome", autoComplete: "name" },
   { name: "telefone", label: "WhatsApp", type: "tel", placeholder: "(92) 99999-9999", autoComplete: "tel" },
   { name: "email", label: "E-mail", type: "email", placeholder: "voce@email.com", autoComplete: "email" },

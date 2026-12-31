@@ -294,6 +294,16 @@ export async function origemDoPedido(codigo: string) {
   };
 }
 
+/** Descrição e inscrição da lancha de cada passagem, para o bilhete (aberto por link, sem login) */
+export async function lanchasDoPedido(pedidoId: string) {
+  const { data } = await createAdminClient().from("passagens").select("id, viagem:viagens(embarcacao:embarcacoes(descricao, inscricao_capitania))").eq("pedido_id", pedidoId);
+  type L = { id: string; viagem: { embarcacao: { descricao: string | null; inscricao_capitania: string | null } | null } | null };
+  return new Map(((data ?? []) as unknown as L[]).map((p) => {
+    const e = p.viagem?.embarcacao;
+    return [p.id, [e?.descricao, e?.inscricao_capitania && `Inscrição ${e.inscricao_capitania}`].filter(Boolean).join(" · ")];
+  }));
+}
+
 /** Soma uma via impressa às passagens do pedido (só perfis de balcão; o banco confere) */
 export async function registrarImpressao(codigo: string) {
   const supabase = (await createClient()) as unknown as DynamicRpcClient;

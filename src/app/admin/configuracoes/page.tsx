@@ -47,13 +47,14 @@ function Empresa({ e }: { e: Configuracao["empresa"] }) {
     <div className="card max-w-3xl p-6">
       <ActionForm action={salvarEmpresaAction} manterValores>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Campo label="Nome do evento ou empresa" dica="Aparece no painel e nos bilhetes"><input name="nome" required minLength={3} defaultValue={e.nome} className="input" /></Campo>
+          <Campo label="Nome do evento" dica="Ex.: Festival de Parintins 2027. Sai em destaque no bilhete"><input name="nome" required minLength={3} defaultValue={e.nome} className="input" /></Campo>
           <LogoCampo key={e.logoUrl} atual={e.logoUrl} />
           <div className="border-t border-slate-100 pt-4 sm:col-span-2">
-            <h2 className="font-bold">Emissor</h2>
-            <p className="text-sm text-slate-500">Quem assina o recibo e o bilhete.</p>
+            <h2 className="font-bold">Empresa que organiza</h2>
+            <p className="text-sm text-slate-500">Quem vende a passagem. Sai no bilhete e assina o recibo.</p>
+            {e.razaoSocial === e.nome && <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">O nome da empresa está igual ao do evento. Se a empresa tem outro nome, troque aqui embaixo.</p>}
           </div>
-          <Campo label="Nome ou razão social"><input name="razaoSocial" required minLength={3} defaultValue={e.razaoSocial} className="input" /></Campo>
+          <Campo label="Nome da empresa (ou da pessoa)"><input name="razaoSocial" required minLength={3} defaultValue={e.razaoSocial} className="input" /></Campo>
           <Campo label="CPF ou CNPJ"><input name="cnpj" defaultValue={e.cnpj} className="input" /></Campo>
           <Campo label="Telefone / WhatsApp"><input name="telefone" type="tel" defaultValue={e.telefone} className="input" /></Campo>
           <Campo label="E-mail"><input name="email" type="email" required defaultValue={e.email} className="input" /></Campo>

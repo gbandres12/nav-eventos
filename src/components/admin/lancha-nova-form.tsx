@@ -20,6 +20,7 @@ export function LanchaNovaForm() {
         <div className="grid gap-4 sm:grid-cols-2">
           <Campo label="Nome da lancha"><input name="nome" required minLength={2} className="input" /></Campo>
           <Campo label="Inscrição na Capitania (opcional)"><input name="inscricaoCapitania" className="input" /></Campo>
+          <Campo label="Descrição da lancha (opcional)" className="sm:col-span-2" dica="Sai no bilhete, para o passageiro reconhecer a lancha"><input name="descricao" maxLength={120} className="input" placeholder="Ex.: Lancha expressa azul e branca, com ar-condicionado" /></Campo>
         </div>
         <fieldset className="mt-5">
           <legend className="label">Poltronas</legend>

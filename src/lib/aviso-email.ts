@@ -15,13 +15,13 @@ async function emailsDosDonos() {
 }
 
 /** Conta a quem é dono da plataforma que há uma conta esperando liberação */
-export async function avisarContaNova(d: { nome: string; responsavel: string; email: string; telefone: string }, origem: string) {
+export async function avisarContaNova(d: { nome: string; empresa: string; responsavel: string; email: string; telefone: string }, origem: string) {
   const chave = process.env.RESEND_API_KEY;
   if (!chave) return;
   try {
     const para = await emailsDosDonos();
     if (!para.length) return;
-    const linhas = [["Evento ou empresa", d.nome], ["Nome", d.responsavel], ["WhatsApp", d.telefone], ["E-mail", d.email]];
+    const linhas = [["Evento", d.nome], ["Empresa", d.empresa], ["Nome", d.responsavel], ["WhatsApp", d.telefone], ["E-mail", d.email]];
     const link = `${origem}/admin/clientes`;
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",

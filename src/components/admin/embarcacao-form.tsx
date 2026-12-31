@@ -24,7 +24,8 @@ export function EmbarcacaoForm({ e }: { e: Embarcacao }) {
         <Campo label="Inscrição na Capitania (opcional)" className="sm:col-span-2"><input name="inscricaoCapitania" defaultValue={e.inscricaoCapitania} className="input" /></Campo>
         <Campo label="Ano (opcional)"><input name="ano" type="number" min={1950} max={2100} defaultValue={e.ano} className="input" /></Campo>
         <Campo label="Comprimento em metros (opcional)"><input name="comprimentoM" type="number" min={0} step="0.1" defaultValue={e.comprimentoM} className="input" /></Campo>
-        <Campo label="Observação" className="sm:col-span-2 lg:col-span-4"><input name="observacao" defaultValue={e.observacao} className="input" /></Campo>
+        <Campo label="Descrição da lancha (opcional)" className="sm:col-span-2 lg:col-span-4" dica="Sai no bilhete, para o passageiro reconhecer a lancha"><input name="descricao" maxLength={120} defaultValue={e.descricao} className="input" placeholder="Ex.: Lancha expressa azul e branca, com ar-condicionado" /></Campo>
+        <Campo label="Observação interna (não sai no bilhete)" className="sm:col-span-2 lg:col-span-4"><input name="observacao" defaultValue={e.observacao} className="input" /></Campo>
       </div>
       <label className="mt-5 flex items-start gap-3 rounded-lg border border-slate-200 p-3 text-sm">
         <input type="checkbox" name="assentoLivre" defaultChecked={e.assentoLivre} className="mt-0.5 size-4" />

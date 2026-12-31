@@ -97,13 +97,14 @@ export async function criarCliente(d: Dados & { responsavel: string }) {
  * Conta criada pela própria pessoa em /criar-conta. Nasce fechada (ativa = false): a RLS não devolve nada para ela até o
  * dono da plataforma liberar. O e-mail não é conferido, por isso a liberação é que garante quem é.
  */
-export async function cadastrarConta(d: { nome: string; responsavel: string; email: string; telefone: string; senha: string }) {
-  const c = campos({ ...d, emissor: "", documento: "", endereco: "", logo: "", setores: PACOTES[0].setores });
-  if (c.erro !== undefined) return { ok: false as const, erro: c.erro === "Informe o nome do cliente." ? "Informe o nome do evento ou da empresa." : c.erro };
+export async function cadastrarConta(d: { nome: string; empresa: string; responsavel: string; email: string; telefone: string; senha: string }) {
+  const c = campos({ ...d, emissor: d.empresa, documento: "", endereco: "", logo: "", setores: PACOTES[0].setores });
+  if (c.erro !== undefined) return { ok: false as const, erro: c.erro === "Informe o nome do cliente." ? "Informe o nome do evento." : c.erro };
   const responsavel = d.responsavel.trim();
+  if (d.empresa.trim().length < 3) return { ok: false as const, erro: "Informe o nome da empresa que organiza (ou o seu nome)." };
   if (responsavel.length < 3) return { ok: false as const, erro: "Informe o seu nome." };
   if (d.telefone.replace(/\D/g, "").length < 10) return { ok: false as const, erro: "Informe o telefone com DDD." };
-  if ([d.nome, d.responsavel, d.email, d.telefone].some((v) => v.length > 120)) return { ok: false as const, erro: "Algum campo ficou grande demais." };
+  if ([d.nome, d.empresa, d.responsavel, d.email, d.telefone].some((v) => v.length > 120)) return { ok: false as const, erro: "Algum campo ficou grande demais." };
   if (d.senha.length < 8 || d.senha.length > 72) return { ok: false as const, erro: "A senha precisa ter de 8 a 72 caracteres." };
 
   const falha = { ok: false as const, erro: "Não foi possível criar a conta agora. Tente de novo em alguns minutos." };

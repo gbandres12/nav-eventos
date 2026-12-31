@@ -8,11 +8,11 @@ import { dentroDoLimite, LIMITES, MSG_LIMITE } from "@/lib/limite";
 import { origemDoSite } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 
-export type EstadoConta = { erro: string; valores: { nome: string; responsavel: string; email: string; telefone: string } } | null;
+export type EstadoConta = { erro: string; valores: { nome: string; empresa: string; responsavel: string; email: string; telefone: string } } | null;
 
 export async function criarContaAction(_: EstadoConta, form: FormData): Promise<EstadoConta> {
   const s = (k: string) => String(form.get(k) ?? "").trim();
-  const valores = { nome: s("nome"), responsavel: s("responsavel"), email: s("email"), telefone: s("telefone") };
+  const valores = { nome: s("nome"), empresa: s("empresa"), responsavel: s("responsavel"), email: s("email"), telefone: s("telefone") };
   const senha = String(form.get("senha") ?? "");
 
   // Campo escondido: gente não vê, robô preenche

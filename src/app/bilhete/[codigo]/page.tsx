@@ -5,7 +5,7 @@ import { BilheteTermico } from "@/components/bilhete-termico";
 import { AutoPrint } from "@/components/auto-print";
 import { PrintButton } from "@/components/print-button";
 import { PrintBilheteButton } from "@/components/print-bilhete-button";
-import { origemDoPedido, pedidoCompleto, viasImpressas } from "@/lib/data/pedidos";
+import { lanchasDoPedido, origemDoPedido, pedidoCompleto, viasImpressas } from "@/lib/data/pedidos";
 import { configDaEmpresa } from "@/lib/data/utils";
 
 export const metadata = { title: "Bilhete", robots: { index: false } };
@@ -17,7 +17,7 @@ export default async function BilhetePage({ params, searchParams }: PageProps<"/
   const [pedido, origem] = await Promise.all([pedidoCompleto(codigo), origemDoPedido(codigo)]);
   if (!pedido || !origem) notFound();
   const passagens = pedido.passagens.filter((p) => p.status === "EMITIDA" || p.status === "EMBARCADA").sort((a, b) => a.saida.localeCompare(b.saida));
-  const [config, vias] = await Promise.all([configDaEmpresa(origem.empresaId), viasImpressas(pedido.id)]);
+  const [config, vias, lanchas] = await Promise.all([configDaEmpresa(origem.empresaId), viasImpressas(pedido.id), lanchasDoPedido(pedido.id)]);
   const voltar = typeof sp.voltar === "string" && /^\/(admin|agencia)\//.test(sp.voltar) ? sp.voltar : "";
 
   return (
@@ -46,7 +46,7 @@ export default async function BilhetePage({ params, searchParams }: PageProps<"/
         <div className="flex flex-col items-center gap-6 py-8 print:block print:py-0">
           {passagens.map((p) => (
             <div key={p.id} className="shadow-lg print:shadow-none">
-              <BilheteTermico passagem={p} pedido={pedido} config={config} impressoes={vias.get(p.id) ?? 0} />
+              <BilheteTermico passagem={p} pedido={pedido} config={config} sobreLancha={lanchas.get(p.id)} impressoes={vias.get(p.id) ?? 0} />
             </div>
           ))}
           {sp.imprimir === "1" && <AutoPrint codigoPedido={pedido.codigo} />}

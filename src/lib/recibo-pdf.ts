@@ -24,12 +24,14 @@ type Dados = {
   pedido: PedidoPublico;
   config: Configuracao;
   logo: Uint8Array | null;
+  /** Descrição da lancha, por passagem */
+  lanchas: Map<string, string>;
   compradorDocumento?: string;
   pacote?: string;
   caravana?: string;
 };
 
-export async function gerarRecibo({ pedido, config, logo, compradorDocumento, pacote, caravana }: Dados): Promise<Uint8Array> {
+export async function gerarRecibo({ pedido, config, logo, lanchas, compradorDocumento, pacote, caravana }: Dados): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   const normal = await pdf.embedFont(StandardFonts.Helvetica);
   const forte = await pdf.embedFont(StandardFonts.HelveticaBold);
@@ -131,7 +133,7 @@ export async function gerarRecibo({ pedido, config, logo, compradorDocumento, pa
 
   // Bilhetes de embarque
   const bilhetes = pago ? itens.filter((p) => p.status === "EMITIDA" || p.status === "EMBARCADA") : [];
-  const ALTURA = 176;
+  const ALTURA = 208;
   if (bilhetes.length) {
     pg = pdf.addPage([L, A]);
     y = A - M;
@@ -143,30 +145,39 @@ export async function gerarRecibo({ pedido, config, logo, compradorDocumento, pa
     espaco(ALTURA);
     const topo = y;
     pg.drawRectangle({ x: M, y: topo - ALTURA + 14, width: L - 2 * M, height: ALTURA - 14, borderColor: LINHA, borderWidth: 1 });
-    pg.drawRectangle({ x: M, y: topo - 28, width: L - 2 * M, height: 28, color: COR });
-    texto(e.nome, M + 12, topo - 18, { f: forte, s: 11, cor: rgb(1, 1, 1), max: 330 });
-    texto(`Pedido ${pedido.numero}`, L - M - 12, topo - 18, { s: 9, cor: rgb(1, 1, 1), fim: true });
+    pg.drawRectangle({ x: M, y: topo - 40, width: L - 2 * M, height: 40, color: COR });
+    const empresa = e.razaoSocial && e.razaoSocial !== e.nome ? e.razaoSocial : "";
+    if (imagem) {
+      pg.drawRectangle({ x: M + 5, y: topo - 36, width: 42, height: 32, color: rgb(1, 1, 1) });
+      figura(imagem, M + 7 + (38 - imagem.width * Math.min(38 / imagem.width, 28 / imagem.height)) / 2, topo - 6, 38, 28);
+    }
+    const xNome = imagem ? M + 56 : M + 12;
+    texto(e.nome, xNome, topo - (empresa ? 18 : 24), { f: forte, s: 11.5, cor: rgb(1, 1, 1), max: 300 });
+    if (empresa) texto(empresa, xNome, topo - 31, { s: 9, cor: rgb(1, 1, 1), max: 300 });
+    texto(`Pedido ${pedido.numero}`, L - M - 12, topo - 24, { s: 9, cor: rgb(1, 1, 1), fim: true });
     const x = M + 12;
     const xQr = L - M - 116;
-    texto(`${p.origemCidade} a ${p.destinoCidade}`, x, topo - 50, { f: forte, s: 14, max: xQr - x - 14 });
-    texto(p.nome, x, topo - 70, { f: forte, s: 11, max: xQr - x - 14 });
-    texto(`Doc. ${p.documento} · ${label(p.tipo)}`, x, topo - 83, { s: 9, cor: CINZA, max: xQr - x - 14 });
+    texto(`${p.origemCidade} a ${p.destinoCidade}`, x, topo - 62, { f: forte, s: 14, max: xQr - x - 14 });
+    texto(p.nome, x, topo - 82, { f: forte, s: 11, max: xQr - x - 14 });
+    texto(`Doc. ${p.documento} · ${label(p.tipo)}`, x, topo - 95, { s: 9, cor: CINZA, max: xQr - x - 14 });
     const campo = (r: string, v: string, xx: number, yy: number, max: number) => {
       texto(r, xx, yy, { s: 8, cor: CINZA, max });
       texto(v, xx, yy - 13, { f: forte, s: 11, max });
     };
-    campo("Data", `${weekday(p.saida)} ${date(p.saida)}`, x, topo - 104, 105);
-    campo("Saída", time(p.saida), x + 112, topo - 104, 50);
-    campo("Poltrona", poltrona(p.assento), x + 170, topo - 104, 65);
-    campo("Lancha", p.embarcacao, x + 242, topo - 104, xQr - x - 254);
-    campo("Local de embarque", p.portoEmbarque, x, topo - 132, xQr - x - 14);
+    campo("Data", `${weekday(p.saida)} ${date(p.saida)}`, x, topo - 116, 105);
+    campo("Saída", time(p.saida), x + 112, topo - 116, 50);
+    campo("Poltrona", poltrona(p.assento), x + 170, topo - 116, 65);
+    campo("Lancha", p.embarcacao, x + 242, topo - 116, xQr - x - 254);
+    campo("Local de embarque", p.portoEmbarque, x, topo - 144, xQr - x - 14);
+    const sobre = lanchas.get(p.id);
+    if (sobre) texto(`Sobre a lancha: ${sobre}`, x, topo - 183, { s: 8.5, cor: CINZA, max: L - 2 * M - 24 });
     // QR Code desenhado quadrado a quadrado, sem imagem
     const { modules } = criarQr(p.qrToken, { errorCorrectionLevel: "M" });
     const lado = 100 / modules.size;
     for (let l = 0; l < modules.size; l++)
       for (let c = 0; c < modules.size; c++)
-        if (modules.get(l, c)) pg.drawRectangle({ x: xQr + c * lado, y: topo - 42 - (l + 1) * lado, width: lado + 0.15, height: lado + 0.15, color: rgb(0, 0, 0) });
-    texto(p.qrToken, xQr, topo - 154, { s: 7, cor: CINZA, max: 104 });
+        if (modules.get(l, c)) pg.drawRectangle({ x: xQr + c * lado, y: topo - 52 - (l + 1) * lado, width: lado + 0.15, height: lado + 0.15, color: rgb(0, 0, 0) });
+    texto(p.qrToken, xQr, topo - 164, { s: 7, cor: CINZA, max: 104 });
     y -= ALTURA;
   }
 

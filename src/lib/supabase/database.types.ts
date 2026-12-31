@@ -1085,6 +1085,7 @@ export type Database = {
           colunas_mapa: number
           comprimento_m: number | null
           created_at: string
+          descricao: string | null
           empresa_id: string
           foto_url: string | null
           id: string
@@ -1103,6 +1104,7 @@ export type Database = {
           colunas_mapa: number
           comprimento_m?: number | null
           created_at?: string
+          descricao?: string | null
           empresa_id: string
           foto_url?: string | null
           id?: string
@@ -1121,6 +1123,7 @@ export type Database = {
           colunas_mapa?: number
           comprimento_m?: number | null
           created_at?: string
+          descricao?: string | null
           empresa_id?: string
           foto_url?: string | null
           id?: string

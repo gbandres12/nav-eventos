@@ -91,7 +91,7 @@ export async function salvarEmpresaAction(_: Estado, form: FormData): Promise<Es
   const a = await exigirPapel("ADMIN");
   if (a.erro !== undefined) return { erro: a.erro };
   const { s } = leitor(form);
-  if (s("nome").length < 3 || s("razaoSocial").length < 3) return { erro: "Informe o nome do evento e o nome do emissor." };
+  if (s("nome").length < 3 || s("razaoSocial").length < 3) return { erro: "Informe o nome do evento e o nome da empresa." };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s("email"))) return { erro: "E-mail inválido." };
   const r = await precos.salvarEmpresa({
     nome: s("nome"),

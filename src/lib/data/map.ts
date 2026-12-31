@@ -90,6 +90,7 @@ export function mapEmbarcacao(
     assentoLivre: row.assento_livre,
     ano: row.ano ?? undefined,
     comprimentoM: row.comprimento_m == null ? undefined : Number(row.comprimento_m),
+    descricao: row.descricao ?? undefined,
     observacao: row.observacao ?? undefined,
   };
 }

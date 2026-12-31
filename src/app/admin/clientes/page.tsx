@@ -45,7 +45,7 @@ export default async function VisaoMaster() {
             <li key={c.id} className="card border-l-4 border-l-amber-400 p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="font-semibold">{c.nome}</p>
+                  <p className="font-semibold">{c.nome}{c.emissor !== c.nome && <span className="font-normal text-slate-500"> · {c.emissor}</span>}</p>
                   <p className="text-sm break-words text-slate-600">{c.administradores[0]?.nome ?? "Sem administrador"} · {c.email}</p>
                   <p className="text-sm text-slate-500">{c.telefone && `${c.telefone} · `}pediu em {dateTime(c.criadoEm)}</p>
                 </div>
@@ -78,7 +78,7 @@ export default async function VisaoMaster() {
             <li key={c.id}>
               <Link href={`/admin/clientes/${c.id}`} className="grid gap-x-6 gap-y-2 p-5 hover:bg-slate-50 lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:items-center">
                 <span className="min-w-0">
-                  <span className="flex flex-wrap items-center gap-2"><strong className="font-semibold">{c.nome}</strong><Badge status={c.ativa ? "ATIVA" : "SUSPENSA"}>{c.ativa ? "Ativo" : "Suspenso"}</Badge></span>
+                  <span className="flex flex-wrap items-center gap-2"><strong className="font-semibold">{c.nome}</strong>{c.emissor !== c.nome && <span className="text-sm text-slate-500">{c.emissor}</span>}<Badge status={c.ativa ? "ATIVA" : "SUSPENSA"}>{c.ativa ? "Ativo" : "Suspenso"}</Badge></span>
                   <span className="block text-sm text-slate-500">{c.administradores[0]?.nome ?? "Sem administrador"} · {acesso ? `último acesso ${dateTime(acesso)}` : "ainda não entrou"}</span>
                 </span>
                 <span className="text-sm text-slate-500 lg:text-right">

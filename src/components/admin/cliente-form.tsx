@@ -34,18 +34,18 @@ export function ClienteForm({ c }: { c?: ClienteEditavel }) {
     <form action={action} className="space-y-6">
       {c && <input type="hidden" name="id" value={c.id} />}
       <div className="card grid gap-4 p-5 sm:grid-cols-2">
-        <h2 className="font-bold sm:col-span-2">Cliente ou evento</h2>
-        <Campo label="Nome do cliente ou evento" dica="Aparece no painel e nos bilhetes"><input {...campo("nome")} required minLength={3} /></Campo>
+        <h2 className="font-bold sm:col-span-2">Evento</h2>
+        <Campo label="Nome do evento" dica="Sai em destaque no bilhete"><input {...campo("nome")} required minLength={3} /></Campo>
         <LogoCampo atual={c?.logoUrl} />
         {!c && <Campo label="Responsável" dica="Será o administrador do painel deste cliente"><input {...campo("responsavel")} required minLength={3} /></Campo>}
         <Campo label={c ? "E-mail de contato" : "E-mail do responsável"} dica={c ? "Não muda o e-mail de login" : "Usado para entrar no sistema"}><input {...campo("email")} type="email" required /></Campo>
       </div>
       <div className="card grid gap-4 p-5 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <h2 className="font-bold">Emissor</h2>
+          <h2 className="font-bold">Empresa que organiza</h2>
           <p className="text-sm text-slate-500">Quem assina o recibo e o bilhete. O cliente também pode completar depois, em Configurações.</p>
         </div>
-        <Campo label="Nome ou razão social" dica="Em branco, vale o nome do cliente"><input {...campo("emissor")} /></Campo>
+        <Campo label="Nome da empresa (ou da pessoa)" dica="Em branco, vale o nome do evento"><input {...campo("emissor")} /></Campo>
         <Campo label="CPF ou CNPJ"><input {...campo("documento")} /></Campo>
         <Campo label="Telefone / WhatsApp"><input {...campo("telefone")} type="tel" /></Campo>
         <Campo label="Endereço"><input {...campo("endereco")} placeholder="Rua, número, bairro, cidade/UF" /></Campo>

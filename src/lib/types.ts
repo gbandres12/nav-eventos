@@ -49,6 +49,8 @@ export type Embarcacao = {
   assentoLivre?: boolean;
   ano?: number;
   comprimentoM?: number;
+  /** Sai no bilhete */
+  descricao?: string;
   observacao?: string;
 };
 

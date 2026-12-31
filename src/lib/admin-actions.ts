@@ -187,6 +187,7 @@ export async function salvarEmbarcacaoAction(_: Estado, form: FormData): Promise
     status: (["ATIVA", "MANUTENCAO", "INATIVA"].includes(s("status")) ? s("status") : "ATIVA") as "ATIVA",
     ano: n("ano") || undefined,
     comprimentoM: n("comprimentoM") || undefined,
+    descricao: s("descricao"),
     observacao: s("observacao"),
     assentoLivre: form.get("assentoLivre") === "on",
   });
@@ -211,7 +212,7 @@ export async function criarLanchaAction(_: Estado, form: FormData): Promise<Esta
   const lotacao = Math.round(n("lotacao") || 0) || total;
   if (lotacao < 1 || lotacao > 1000) return { erro: "Informe quantos passageiros a lancha leva." };
   const r = await frota.salvarEmbarcacao({
-    nome: s("nome"), tipo: "LANCHA", inscricaoCapitania: s("inscricaoCapitania"), capacidadePassageiros: lotacao, capacidadeCargaKg: 0, status: "ATIVA", assentoLivre: livre,
+    nome: s("nome"), descricao: s("descricao"), tipo: "LANCHA", inscricaoCapitania: s("inscricaoCapitania"), capacidadePassageiros: lotacao, capacidadeCargaKg: 0, status: "ATIVA", assentoLivre: livre,
   });
   if (!r.ok) return { erro: r.erro };
   if (!livre) {

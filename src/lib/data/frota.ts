@@ -61,6 +61,7 @@ export type DadosEmbarcacao = {
   status: StatusEmbarcacao;
   ano?: number;
   comprimentoM?: number;
+  descricao?: string;
   observacao?: string;
   assentoLivre?: boolean;
 };
@@ -81,6 +82,7 @@ export async function salvarEmbarcacao(d: DadosEmbarcacao): Promise<Resultado<{ 
     status: d.status,
     ano: d.ano || null,
     comprimento_m: d.comprimentoM || null,
+    descricao: d.descricao?.trim().slice(0, 120) || null,
     observacao: d.observacao?.trim() || null,
     ...(d.assentoLivre !== undefined ? { assento_livre: d.assentoLivre } : {}),
   };

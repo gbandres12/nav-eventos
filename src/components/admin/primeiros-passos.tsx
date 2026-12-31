@@ -8,7 +8,7 @@ export async function PrimeirosPassos({ setores }: { setores: string[] }) {
   if (!setores.includes("VENDAS") || !setores.includes("VIAGENS")) return null;
   const [feito, { empresa }] = await Promise.all([primeirosPassos(), getConfig()]);
   const passos = [
-    { ok: !!empresa.logoUrl && !!empresa.cnpj, t: "Sua logo e seus dados", d: "Saem no bilhete e no recibo", href: "/admin/configuracoes?aba=empresa" },
+    { ok: !!empresa.logoUrl && !!empresa.cnpj, t: "Logo, evento e empresa", d: "Saem no bilhete e no recibo", href: "/admin/configuracoes?aba=empresa" },
     { ok: feito.lancha, t: "Cadastrar a lancha", d: "O mapa de poltronas sai pronto", href: "/admin/embarcacoes/nova" },
     { ok: feito.viagem, t: "Criar a ida e a volta", d: "Data, hora e preço de cada uma", href: "/admin/viagens/nova" },
     { ok: feito.venda, t: "Fazer a primeira venda", d: "Passageiro, poltrona e recibo", href: "/admin/vender" },

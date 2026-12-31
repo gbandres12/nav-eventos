@@ -15,11 +15,14 @@ export function BilheteTermico({
   passagem: p,
   pedido,
   config,
+  sobreLancha,
   impressoes = 0,
 }: {
   passagem: PassagemPublica;
   pedido: PedidoPublico;
   config: Configuracao;
+  /** Descrição da lancha */
+  sobreLancha?: string;
   impressoes?: number;
 }) {
   const saida = new Date(p.saida);
@@ -36,13 +39,16 @@ export function BilheteTermico({
       )}
       {/* Cabeçalho */}
       <header className="overflow-hidden border border-rio-600 text-center">
-        {!(cfg.mostrarLogo && EMPRESA.logoUrl) && <p className="px-2 py-[2mm] text-[13px] font-extrabold">{EMPRESA.nome.toUpperCase()}</p>}
         {cfg.mostrarLogo && EMPRESA.logoUrl && (
-          <div className="bg-white py-[2mm]">
+          <div className="bg-white pt-[2mm]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={EMPRESA.logoUrl} alt={EMPRESA.nome} className="mx-auto max-h-[16mm] w-auto max-w-[60mm] object-contain" />
           </div>
         )}
+        <div className="px-2 py-[1.5mm]">
+          {EMPRESA.razaoSocial && EMPRESA.razaoSocial !== EMPRESA.nome && <p className="text-[9.5px] font-bold">{EMPRESA.razaoSocial.toUpperCase()}</p>}
+          <p className="text-[13px] leading-tight font-extrabold">{EMPRESA.nome.toUpperCase()}</p>
+        </div>
         <div className="bg-rio-700 px-2 py-[2mm] text-white">
           <p className="text-[13px] font-bold tracking-wide">{cfg.titulo}</p>
           <p className="mt-0.5 text-[9.5px] font-bold">Pedido #{pedido.numero}</p>
@@ -123,7 +129,9 @@ export function BilheteTermico({
       <section className="py-[1mm] text-center">
         <p className="text-[7.5px] font-bold">LOCAL DE EMBARQUE</p>
         <p className="text-[10.5px] font-bold">{p.portoEmbarque.toUpperCase()}</p>
-        <p className="mt-0.5 text-[13px] font-extrabold">{p.embarcacao.toUpperCase()}</p>
+        <p className="mt-1 text-[7.5px] font-bold">LANCHA</p>
+        <p className="text-[13px] font-extrabold">{p.embarcacao.toUpperCase()}</p>
+        {sobreLancha && <p className="text-[8.5px] leading-snug">{sobreLancha}</p>}
       </section>
 
       {/* QR para validação no portão — não existe no modelo em papel, é o que liga o bilhete ao sistema */}
@@ -135,8 +143,7 @@ export function BilheteTermico({
       )}
 
       <footer className="mt-[1.5mm] space-y-[0.6mm] text-center text-[7.5px] leading-snug">
-        <p className="text-[9px] font-bold">{EMPRESA.nome.toUpperCase()}</p>
-        {EMPRESA.razaoSocial && EMPRESA.razaoSocial !== EMPRESA.nome && <p>{EMPRESA.razaoSocial}</p>}
+        <p className="text-[9px] font-bold">{(EMPRESA.razaoSocial || EMPRESA.nome).toUpperCase()}</p>
         {EMPRESA.cnpj && <p>CPF/CNPJ: {EMPRESA.cnpj}</p>}
         {EMPRESA.telefone && <p>Telefone: {EMPRESA.telefone}</p>}
         {EMPRESA.endereco && <p>{EMPRESA.endereco}</p>}
