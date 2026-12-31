@@ -42,7 +42,7 @@ export default async function VenderViagem({ params, searchParams }: PageProps<"
   if (encerrada) {
     return (
       <>
-        <Link href={`/admin/vender?origem=${origem.cidade.id}&destino=${destino.cidade.id}`} className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-rio-700">
+        <Link href={`/admin/vender/trechos?origem=${origem.cidade.id}&destino=${destino.cidade.id}`} className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-rio-700">
           <ChevronLeft size={16} /> Voltar
         </Link>
         <h1 className="mb-6 text-2xl font-bold tracking-tight">
@@ -87,7 +87,7 @@ export default async function VenderViagem({ params, searchParams }: PageProps<"
       porto={origem.porto.nome}
       cabecalho={{ origem: nomeParada(o), destino: nomeParada(d), saida: saida.toISOString(), embarcacao: e.nome }}
       trechos={trechos}
-      voltarHref={`/admin/vender?origem=${origem.cidade.id}&destino=${destino.cidade.id}`}
+      voltarHref={`/admin/vender/trechos?origem=${origem.cidade.id}&destino=${destino.cidade.id}`}
       resumo={<TripSummary origem={origem} destino={destino} saida={saida} chegada={chegada} embarcacao={e.nome} />}
     />
   );

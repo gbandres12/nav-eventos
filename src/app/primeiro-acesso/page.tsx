@@ -3,8 +3,8 @@ import { Logo } from "@/components/ui";
 import { PrimeiroAcessoForm } from "./primeiro-acesso-form";
 
 export const metadata = {
-  title: "Primeiro Acesso & Ativação de Conta",
-  description: "Defina sua senha de acesso ao Painel de Operações.",
+  title: "Primeiro acesso",
+  description: "Defina sua senha de acesso.",
 };
 
 export default function PrimeiroAcessoPage() {
@@ -16,10 +16,10 @@ export default function PrimeiroAcessoPage() {
             <Logo />
           </div>
           <h1 className="mt-4 text-2xl font-black tracking-tight text-rio-950">
-            Boas-vindas à Equipe!
+            Boas-vindas!
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Defina sua senha pessoal para ativar seu acesso ao Painel de Operações.
+            Defina sua senha pessoal para entrar no painel.
           </p>
         </div>
 

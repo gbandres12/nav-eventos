@@ -124,7 +124,7 @@ export function UsuarioForm({
               required
               defaultValue={u?.email}
               readOnly={!!u}
-              placeholder="operador@saotome.com.br"
+              placeholder="pessoa@email.com"
               className={`input ${u ? "bg-slate-100 text-slate-500 cursor-not-allowed" : ""}`}
             />
           </Campo>

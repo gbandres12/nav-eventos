@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/ui";
 import { garantirAcesso } from "@/lib/sessao";
 import { agencias as buscarAgencias, linhas as buscarLinhas } from "@/lib/data";
 
-export const metadata = { title: "Novo Usuário | NavStar" };
+export const metadata = { title: "Novo usuário" };
 
 export default async function NovoUsuario() {
   await garantirAcesso("/admin/usuarios");

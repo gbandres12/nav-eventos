@@ -9,7 +9,7 @@ import { exigirDono } from "./sessao";
 
 function ler(form: FormData) {
   const s = (k: string) => String(form.get(k) ?? "").trim();
-  return { nome: s("nome"), documento: s("documento"), email: s("email"), telefone: s("telefone"), setores: form.getAll("setor").map(String), responsavel: s("responsavel") };
+  return { nome: s("nome"), emissor: s("emissor"), endereco: s("endereco"), logo: s("logo"), documento: s("documento"), email: s("email"), telefone: s("telefone"), setores: form.getAll("setor").map(String), responsavel: s("responsavel") };
 }
 
 export async function salvarClienteAction(_: Estado, form: FormData): Promise<Estado> {
@@ -27,7 +27,7 @@ export async function salvarClienteAction(_: Estado, form: FormData): Promise<Es
   const r = await criarCliente(d);
   if (!r.ok) return { erro: r.erro };
   revalidatePath("/admin/clientes");
-  return { ok: "Cliente criado. Envie o link de acesso ao responsável.", linkAtivacao: r.linkAtivacao };
+  return { ok: `Cliente criado. Envie o link de acesso ao responsável.${r.avisoLogo ? ` A logo não foi salva: ${r.avisoLogo}` : ""}`, linkAtivacao: r.linkAtivacao };
 }
 
 export async function situacaoClienteAction(_: Estado, form: FormData): Promise<Estado> {

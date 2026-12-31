@@ -8,7 +8,7 @@ export type RecebedorPix = { tipo: TipoChavePix; chave: string; nome: string; ci
 export const TIPOS_CHAVE_PIX: { valor: TipoChavePix; rotulo: string; exemplo: string }[] = [
   { valor: "CNPJ", rotulo: "CNPJ", exemplo: "06.326.986/0001-70" },
   { valor: "CPF", rotulo: "CPF", exemplo: "123.456.789-09" },
-  { valor: "TELEFONE", rotulo: "Celular", exemplo: "(92) 99127-4661" },
+  { valor: "TELEFONE", rotulo: "Celular", exemplo: "(92) 99999-9999" },
   { valor: "EMAIL", rotulo: "E-mail", exemplo: "financeiro@empresa.com.br" },
   { valor: "ALEATORIA", rotulo: "Chave aleatória", exemplo: "123e4567-e89b-12d3-a456-426614174000" },
 ];
@@ -29,7 +29,7 @@ export function normalizarChave(tipo: TipoChavePix, chave: string): { ok: true; 
       const nacional = digitos.length > 11 && digitos.startsWith("55") ? digitos.slice(2) : digitos;
       return nacional.length === 10 || nacional.length === 11
         ? { ok: true, chave: `+55${nacional}` }
-        : { ok: false, erro: "Celular precisa ter DDD + número, ex.: (92) 99127-4661." };
+        : { ok: false, erro: "Celular precisa ter DDD + número, ex.: (92) 99999-9999." };
     }
     case "EMAIL": {
       const e = chave.trim().toLowerCase();

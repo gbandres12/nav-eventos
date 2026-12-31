@@ -132,6 +132,33 @@ export async function tripulacaoAction(_: Estado, form: FormData): Promise<Estad
   return concluir(await gestaoViagens.salvarTripulacao(s("id"), form.getAll("tripulante").map(String), s("observacao")), "Tripulação salva.");
 }
 
+/** Ida, volta ou as duas de uma vez, já com lugar, horário e preço */
+export async function criarViagensEventoAction(_: Estado, form: FormData): Promise<Estado> {
+  const a = await exigirPapel("ADMIN");
+  if (a.erro) return { erro: a.erro };
+  const { s, n } = leitor(form);
+  const trecho = (k: "ida" | "volta") => (form.get(`tem-${k}`) === "on" ? { dia: s(`${k}-dia`), hora: s(`${k}-hora`), valor: n(`${k}-valor`) } : null);
+  const r = await gestaoViagens.criarViagensEvento({
+    embarcacaoId: s("embarcacaoId"),
+    duracaoMin: Math.round((n("duracao") || 0) * 60),
+    origem: { cidade: s("origemCidade"), uf: s("origemUf"), local: s("origemLocal") },
+    destino: { cidade: s("destinoCidade"), uf: s("destinoUf"), local: s("destinoLocal") },
+    ida: trecho("ida"),
+    volta: trecho("volta"),
+  });
+  if (!r.ok) return { erro: r.erro };
+  revalidatePath("/admin", "layout");
+  invalidarCatalogo();
+  redirect("/admin/viagens");
+}
+
+export async function ajustarViagemEventoAction(_: Estado, form: FormData): Promise<Estado> {
+  const a = await exigirPapel("ADMIN");
+  if (a.erro) return { erro: a.erro };
+  const { s, n } = leitor(form);
+  return concluir(await gestaoViagens.ajustarViagemEvento({ id: s("id"), dia: s("dia"), hora: s("hora"), valor: n("valor") }), "Viagem atualizada. O preço novo vale para as próximas vendas.");
+}
+
 export async function viagemAvulsaAction(_: Estado, form: FormData): Promise<Estado> {
   const a = await exigirPapel("ADMIN");
   if (a.erro) return { erro: a.erro };
@@ -169,6 +196,37 @@ export async function salvarEmbarcacaoAction(_: Estado, form: FormData): Promise
     redirect(`/admin/embarcacoes/${r.id}`);
   }
   return concluir(r, "Embarcação salva.");
+}
+
+/** Cadastro simples: nome, fileiras e poltronas de cada lado. O mapa sai pronto e pode ser ajustado depois. */
+export async function criarLanchaAction(_: Estado, form: FormData): Promise<Estado> {
+  const a = await exigirPapel("ADMIN");
+  if (a.erro) return { erro: a.erro };
+  const { s, n } = leitor(form);
+  const livre = s("poltronas") === "livre";
+  const [fileiras, esquerda, direita] = [n("fileiras"), n("esquerda"), n("direita")].map((x) => Math.round(x) || 0);
+  if (!livre && (fileiras < 1 || fileiras > 60 || esquerda < 1 || esquerda > 4 || direita < 1 || direita > 4))
+    return { erro: "Informe de 1 a 60 fileiras e de 1 a 4 poltronas de cada lado." };
+  const total = livre ? 0 : fileiras * (esquerda + direita);
+  const lotacao = Math.round(n("lotacao") || 0) || total;
+  if (lotacao < 1 || lotacao > 1000) return { erro: "Informe quantos passageiros a lancha leva." };
+  const r = await frota.salvarEmbarcacao({
+    nome: s("nome"), tipo: "LANCHA", inscricaoCapitania: s("inscricaoCapitania"), capacidadePassageiros: lotacao, capacidadeCargaKg: 0, status: "ATIVA", assentoLivre: livre,
+  });
+  if (!r.ok) return { erro: r.erro };
+  if (!livre) {
+    const colunas = esquerda + 1 + direita; // o corredor ocupa uma posição vazia
+    const assentos = Array.from({ length: fileiras }, (_, f) =>
+      Array.from({ length: colunas }, (_, c) => c).filter((c) => c !== esquerda).map((c, i) => ({
+        fileira: f + 1, coluna: c, codigo: `${f + 1}${"ABCDEFGH"[i]}`, tipo: (c === 0 || c === colunas - 1 ? "POLTRONA_JANELA" : "POLTRONA") as Assento["tipo"],
+      })),
+    ).flat();
+    const m = await frota.salvarMapa(r.id, colunas, assentos);
+    if (!m.ok) return { erro: `A lancha foi criada, mas o mapa não: ${m.erro}` };
+  }
+  revalidatePath("/admin", "layout");
+  invalidarCatalogo();
+  redirect(`/admin/embarcacoes/${r.id}?nova=1`);
 }
 
 export async function salvarMapaAction(embarcacaoId: string, colunas: number, assentos: Omit<Assento, "id">[]): Promise<Estado> {

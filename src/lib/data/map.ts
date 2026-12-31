@@ -144,6 +144,8 @@ export function mapViagem(row: DbViagem): Viagem {
     vendasAbertas: row.vendas_abertas,
     tripulacao: [],
     observacao: row.observacao || undefined,
+    avulsa: row.avulsa,
+    idaId: row.ida_id ?? undefined,
   };
 }
 

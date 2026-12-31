@@ -1,17 +1,20 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { MessageCircle, PackageSearch, PartyPopper, Ticket } from "lucide-react";
-import { Logo } from "@/components/ui";
+import { Marca } from "@/components/ui";
 import { festivaisNoSite } from "@/lib/data/festivais";
 import { getConfig } from "@/lib/data/utils";
 
+/** Site público de vendas: fica escondido. Para abrir, SITE_PUBLICO=true e um cliente com site_publico no banco. */
 export default async function SiteLayout({ children }: LayoutProps<"/">) {
+  if (process.env.SITE_PUBLICO !== "true") redirect("/login");
   const [{ empresa }, festivais] = await Promise.all([getConfig(), festivaisNoSite()]);
   return (
     <>
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-4">
           <Link href="/">
-            <Logo />
+            <Marca nome={empresa.nome} logoUrl={empresa.logoUrl} />
           </Link>
           <nav className="flex items-center gap-1 text-sm font-medium text-slate-700">
             <Link href="/viagens" className="hidden rounded-lg px-3 py-2 hover:bg-slate-100 sm:flex sm:items-center sm:gap-2">
@@ -35,7 +38,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm text-slate-600 sm:grid-cols-3">
           <div className="space-y-3">
-            <Logo />
+            <Marca nome={empresa.nome} logoUrl={empresa.logoUrl} />
             <p>{empresa.razaoSocial}<br />CNPJ {empresa.cnpj}</p>
           </div>
           <div>

@@ -5,8 +5,8 @@ import { BilheteTermico } from "@/components/bilhete-termico";
 import { AutoPrint } from "@/components/auto-print";
 import { PrintButton } from "@/components/print-button";
 import { PrintBilheteButton } from "@/components/print-bilhete-button";
-import { pedidoCompleto, viasImpressas } from "@/lib/data/pedidos";
-import { getConfig } from "@/lib/data/utils";
+import { origemDoPedido, pedidoCompleto, viasImpressas } from "@/lib/data/pedidos";
+import { configDaEmpresa } from "@/lib/data/utils";
 
 export const metadata = { title: "Bilhete", robots: { index: false } };
 
@@ -14,18 +14,22 @@ export const metadata = { title: "Bilhete", robots: { index: false } };
 export default async function BilhetePage({ params, searchParams }: PageProps<"/bilhete/[codigo]">) {
   const { codigo } = await params;
   const sp = await searchParams;
-  const pedido = await pedidoCompleto(codigo);
-  if (!pedido) notFound();
-  const passagens = pedido.passagens.filter((p) => p.status === "EMITIDA" || p.status === "EMBARCADA");
-  const [config, vias] = await Promise.all([getConfig(), viasImpressas(pedido.id)]);
-  const voltar = typeof sp.voltar === "string" && sp.voltar.startsWith("/") ? sp.voltar : `/pedido/${pedido.codigo}`;
+  const [pedido, origem] = await Promise.all([pedidoCompleto(codigo), origemDoPedido(codigo)]);
+  if (!pedido || !origem) notFound();
+  const passagens = pedido.passagens.filter((p) => p.status === "EMITIDA" || p.status === "EMBARCADA").sort((a, b) => a.saida.localeCompare(b.saida));
+  const [config, vias] = await Promise.all([configDaEmpresa(origem.empresaId), viasImpressas(pedido.id)]);
+  const voltar = typeof sp.voltar === "string" && /^\/(admin|agencia)\//.test(sp.voltar) ? sp.voltar : "";
 
   return (
     <div className="min-h-screen bg-slate-200 print:bg-white">
       <div className="no-print sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-300 bg-white px-4 py-3">
-        <Link href={voltar} className="flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-rio-700">
-          <ChevronLeft size={16} /> Voltar
-        </Link>
+        {voltar ? (
+          <Link href={voltar} className="flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-rio-700">
+            <ChevronLeft size={16} /> Voltar
+          </Link>
+        ) : (
+          <span className="text-sm font-semibold">{config.empresa.nome}</span>
+        )}
         <p className="hidden text-sm text-slate-500 sm:block">
           {passagens.length} bilhete(s) · papel {config.bilhete.larguraMm} mm — na impressão escolha a impressora térmica ou “Salvar como PDF”
         </p>

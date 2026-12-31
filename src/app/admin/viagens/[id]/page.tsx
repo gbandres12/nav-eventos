@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft, ShoppingCart } from "lucide-react";
+import { ActionForm, Campo } from "@/components/admin/action-form";
+import { ajustarViagemEventoAction } from "@/lib/admin-actions";
 import { SeatMap } from "@/components/seat-map";
 import { PrintButton } from "@/components/print-button";
 import { Badge, OccupancyBar, PageHeader, Stat } from "@/components/ui";
@@ -13,7 +15,7 @@ import { tripulantes as listarTripulantes } from "@/lib/data/frota";
 import { horarioParada, mapaComodos, paradaInfo } from "@/lib/data/utils";
 import { assentosOcupados } from "@/lib/data/viagens";
 import { detalheViagem, proximosStatus } from "@/lib/data/viagens-gestao";
-import { dateShort, label, longDay, money, time } from "@/lib/format";
+import { dateShort, label, localDayKey, longDay, money, time } from "@/lib/format";
 
 export const metadata = { title: "Viagem" };
 
@@ -62,9 +64,9 @@ export default async function ViagemDetalhe({ params, searchParams }: PageProps<
         }
         actions={
           <>
-            <PrintButton label="Imprimir manifesto" />
+            <PrintButton label="Imprimir lista" />
             {podeVender && (
-              <Link href={`/admin/vender/${v.id}?o=0&d=${ultima}`} className="btn bg-emerald-500 text-white hover:bg-emerald-600">
+              <Link href={`/admin/vender?viagem=${v.id}`} className="btn bg-emerald-500 text-white hover:bg-emerald-600">
                 <ShoppingCart size={16} /> Vender
               </Link>
             )}
@@ -76,10 +78,24 @@ export default async function ViagemDetalhe({ params, searchParams }: PageProps<
         <Stat label="Passageiros" value={ativas.length} hint={`${embarcados} embarcados`} />
         <Stat label="Lotação máxima" value={`${cap ? Math.round((pico / cap) * 100) : 0}%`} hint={`${pico} de ${cap} no trecho mais cheio`} />
         <Stat label="Receita de passagens" value={money(receita)} />
-        <Stat label="Encomendas" value={d.encomendas.length} hint={`${d.encomendas.reduce((s, x) => s + x.pesoKg, 0).toLocaleString("pt-BR")} kg`} />
+        {op.setores.includes("ENCOMENDAS") && <Stat label="Encomendas" value={d.encomendas.length} hint={`${d.encomendas.reduce((s, x) => s + x.pesoKg, 0).toLocaleString("pt-BR")} kg`} />}
       </div>
 
-      <div className="no-print card mt-6 overflow-x-auto">
+      {op.papel === "ADMIN" && v.avulsa && l.paradas.length === 2 && v.status === "PROGRAMADA" && (
+        <div className="no-print card mt-6 p-5">
+          <h2 className="mb-3 font-bold">Data, hora e preço</h2>
+          <ActionForm action={ajustarViagemEventoAction} submit="Salvar" manterValores confirmar={ativas.length ? "Já há passagens vendidas. Se mudar a data ou a hora, avise os passageiros. Salvar?" : undefined}>
+            <input type="hidden" name="id" value={v.id} />
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Campo label="Data"><input name="dia" type="date" required defaultValue={localDayKey(v.partida)} className="input" /></Campo>
+              <Campo label="Hora da saída"><input name="hora" type="time" required defaultValue={time(v.partida)} className="input" /></Campo>
+              <Campo label="Preço (R$)"><input name="valor" inputMode="decimal" required defaultValue={(l.tarifas[0]?.[1] ?? 0).toFixed(2).replace(".", ",")} className="input" /></Campo>
+            </div>
+          </ActionForm>
+        </div>
+      )}
+
+      {ultima > 1 && <div className="no-print card mt-6 overflow-x-auto">
         <div className="p-5 pb-3">
           <h2 className="font-bold">Lotação por trecho</h2>
           <p className="text-sm text-slate-500">Passageiros a bordo entre cada parada, contando quem embarca e desembarca no caminho.</p>
@@ -106,12 +122,12 @@ export default async function ViagemDetalhe({ params, searchParams }: PageProps<
             ))}
           </tbody>
         </table>
-      </div>
+      </div>}
 
       <div className="no-print card mt-6 p-5 sm:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-bold">Mapa de ocupação por trecho</h2>
-          <div className="flex flex-wrap gap-1">
+          <h2 className="font-bold">Mapa de poltronas</h2>
+          {ultima > 1 && <div className="flex flex-wrap gap-1">
             {l.paradas.slice(0, -1).map((_, i) => (
               <Link
                 key={i}
@@ -122,9 +138,9 @@ export default async function ViagemDetalhe({ params, searchParams }: PageProps<
                 {paradas[i].cidade.nome} → {paradas[i + 1].cidade.nome} · {porSegmento[i]}/{cap}
               </Link>
             ))}
-          </div>
+          </div>}
         </div>
-        <SeatMap assentos={e.assentos} colunas={e.colunasMapa} ocupados={[...ocupadosSeg]} labels={nomes} comodos={comodos} />
+        {e.assentos.length > 0 && <SeatMap assentos={e.assentos} colunas={e.colunasMapa} ocupados={[...ocupadosSeg]} labels={nomes} comodos={comodos} />}
         <p className="mt-2 text-xs text-slate-500">
           Passe o mouse sobre a poltrona para ver o passageiro. {ocupadosSeg.size} poltronas ocupadas neste trecho
           {porSegmento[seg] > ocupadosSeg.size && ` + ${porSegmento[seg] - ocupadosSeg.size} criança(s) de colo`}.
@@ -132,14 +148,14 @@ export default async function ViagemDetalhe({ params, searchParams }: PageProps<
       </div>
 
       {gestor && (
-        <ViagemControles
+        <ViagemControles comTripulacao={op.setores.includes("TRIPULANTES")}
           v={{ ...v, tripulacao: d.tripulacao, observacao: d.observacao, motivoCancelamento: d.motivoCancelamento }}
           proximos={proximosStatus(v.status)}
           tripulantes={tripulantes.filter((t) => t.ativo)}
         />
       )}
 
-      {gestor && (
+      {gestor && op.setores.includes("AGENCIAS") && (
         <div className="no-print card mt-6 p-5">
           <h2 className="font-bold">Agências parceiras</h2>
           <p className="mb-4 text-sm text-slate-500">
@@ -172,7 +188,7 @@ export default async function ViagemDetalhe({ params, searchParams }: PageProps<
 
       <div className="card mt-6 overflow-x-auto">
         <div className="flex flex-wrap items-center justify-between gap-2 p-5">
-          <h2 className="font-bold">Manifesto de passageiros</h2>
+          <h2 className="font-bold">Lista de passageiros</h2>
           <span className="text-sm text-slate-500">{e.nome} · Inscrição {e.inscricaoCapitania || "—"} · {dateShort(v.partida)} {time(v.partida)}</span>
         </div>
         {(escalados.length > 0 || d.observacao) && (

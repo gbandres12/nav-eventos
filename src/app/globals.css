@@ -3,7 +3,7 @@
 @theme {
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 
-  /* Marinho da marca (logo São Tomé) + azul-céu */
+  /* Azul do sistema */
   --color-rio-50: #f3f6fc;
   --color-rio-100: #e3eaf8;
   --color-rio-200: #c6d5f2;
@@ -16,7 +16,7 @@
   --color-rio-900: #22225d;
   --color-rio-950: #15153d;
 
-  /* Vermelho da marca — destaque / CTA */
+  /* Vermelho — destaque */
   --color-rubro-50: #fdf2f1;
   --color-rubro-100: #fbe0dd;
   --color-rubro-300: #e8857b;

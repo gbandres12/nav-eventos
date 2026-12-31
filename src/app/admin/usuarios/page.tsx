@@ -7,7 +7,7 @@ import { usuarios as buscarUsuarios, agencias as buscarAgencias, linhas as busca
 import { dateTime, label } from "@/lib/format";
 import { ReenviarConviteBtn } from "@/components/admin/reenviar-convite-btn";
 
-export const metadata = { title: "Usuários e Operadores | NavStar" };
+export const metadata = { title: "Usuários" };
 
 export default async function Usuarios() {
   await garantirAcesso("/admin/usuarios");

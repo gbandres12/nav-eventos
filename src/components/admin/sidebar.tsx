@@ -43,7 +43,7 @@ import {
   XCircle,
   LogOut,
 } from "lucide-react";
-import { Logo } from "../ui";
+import { Marca } from "../ui";
 import { podeAcessar, type Acesso } from "@/lib/permissoes";
 import { RELATORIOS } from "@/lib/relatorios-lista";
 import { logoutAction } from "@/app/login/actions";
@@ -75,14 +75,18 @@ const GRUPOS: Grupo[] = [
     itens: [
       { href: "/admin", l: "Painel", i: LayoutDashboard },
       { href: "/admin/vender", l: "Vender passagens", i: ShoppingCart },
+      { href: "/admin/pedidos", l: "Pedidos", i: Receipt },
+      { href: "/admin/passageiros", l: "Passageiros", i: UserRound },
       { href: "/admin/embarque", l: "Embarque (QR)", i: ScanLine },
+      { href: "/admin/despesas", l: "Despesas e resultado", i: Wallet },
     ],
   },
   {
     t: "Comercial",
     i: Wallet,
     itens: [
-      { href: "/admin/pedidos", l: "Pedidos e passagens", i: Receipt },
+      { href: "/admin/pacotes", l: "Pacotes", i: Package },
+      { href: "/admin/caravanas", l: "Caravanas", i: Users },
       { href: "/admin/caixa", l: "Caixa", i: Vault },
       { href: "/admin/cancelamentos", l: "Cancelamentos", i: XCircle },
       { href: "/admin/festivais", l: "Festivais", i: PartyPopper },
@@ -97,15 +101,15 @@ const GRUPOS: Grupo[] = [
     itens: [
       { href: "/admin/viagens", l: "Viagens", i: CalendarRange },
       { href: "/admin/viagens/extras", l: "Viagens extras", i: Sailboat },
-      { href: "/admin/mapa", l: "Mapa de embarcações", i: MapIcon },
+      { href: "/admin/mapa", l: "Mapa das lanchas", i: MapIcon },
       { href: "/admin/encomendas", l: "Encomendas", i: Package },
     ],
   },
   {
-    t: "Embarcações",
+    t: "Lanchas",
     i: Ship,
     itens: [
-      { href: "/admin/embarcacoes", l: "Embarcações", i: Ship },
+      { href: "/admin/embarcacoes", l: "Lanchas", i: Ship },
       { href: "/admin/comodos", l: "Cômodos", i: Bed },
       { href: "/admin/tripulantes", l: "Tripulantes", i: Users },
     ],
@@ -117,6 +121,7 @@ const GRUPOS: Grupo[] = [
       { href: "/admin/linhas", l: "Linhas", i: ArrowLeftRight },
       { href: "/admin/trechos", l: "Trechos e preços", i: HandCoins },
       { href: "/admin/portos", l: "Portos", i: MapPin },
+      { href: "/admin/vender/trechos", l: "Vender por trecho", i: ShoppingCart },
     ],
   },
   {
@@ -136,14 +141,14 @@ const GRUPOS: Grupo[] = [
   { t: "Plataforma", i: Building2, itens: [{ href: "/admin/clientes", l: "Clientes", i: Building2 }] },
 ];
 
-export function Sidebar({ acesso, empresa }: { acesso: Acesso; empresa: string }) {
+export function Sidebar({ acesso, empresa }: { acesso: Acesso; empresa: { nome: string; logoUrl?: string } }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const ativo = (href: string) =>
     href === "/admin"
       ? path === "/admin"
-      : href === "/admin/viagens" && path.startsWith("/admin/viagens/extras")
-        ? false // "Viagens extras" tem item próprio
+      : (href === "/admin/viagens" && path.startsWith("/admin/viagens/extras")) || (href === "/admin/vender" && path.startsWith("/admin/vender/trechos"))
+        ? false // têm item próprio
         : path === href || path.startsWith(href + "/");
   const grupos = GRUPOS.map((g) => ({ ...g, itens: g.itens.filter((i) => podeAcessar(acesso, i.href)) })).filter((g) => g.itens.length);
   const [abertos, setAbertos] = useState<Record<string, boolean>>({});
@@ -192,7 +197,7 @@ export function Sidebar({ acesso, empresa }: { acesso: Acesso; empresa: string }
     <>
       {/* Mobile */}
       <div className="no-print sticky top-0 z-40 flex h-14 items-center justify-between bg-rio-950 px-4 lg:hidden">
-        <Link href="/admin"><Logo light /></Link>
+        <Link href="/admin" className="min-w-0"><Marca {...empresa} light /></Link>
         <button onClick={() => setOpen(!open)} className="text-white" aria-label="Menu">
           {open ? <X /> : <Menu />}
         </button>
@@ -201,9 +206,6 @@ export function Sidebar({ acesso, empresa }: { acesso: Acesso; empresa: string }
         <div className="no-print fixed inset-0 top-14 z-30 flex flex-col justify-between overflow-y-auto bg-rio-950 p-4 lg:hidden">
           {nav}
           <div className="mt-6 border-t border-white/10 pt-4 space-y-2">
-            <Link href="/" className="block rounded-xl border border-white/10 px-3 py-2.5 text-center text-xs font-medium text-rio-200 hover:bg-white/5">
-              Ver site de vendas ↗
-            </Link>
             <form action={logoutAction}>
               <button
                 type="submit"
@@ -219,14 +221,10 @@ export function Sidebar({ acesso, empresa }: { acesso: Acesso; empresa: string }
       {/* Desktop */}
       <aside className="no-print sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto bg-rio-950 px-4 py-6 lg:flex">
         <Link href="/admin" className="mb-8 px-2">
-          <Logo light />
+          <Marca {...empresa} light />
         </Link>
-        <p className="mb-4 truncate px-3 text-xs font-medium text-rio-300">{empresa}</p>
         {nav}
         <div className="mt-auto space-y-2 pt-6">
-          <Link href="/" className="block rounded-xl border border-white/10 px-3 py-2.5 text-center text-xs font-medium text-rio-200 hover:bg-white/5">
-            Ver site de vendas ↗
-          </Link>
           <form action={logoutAction}>
             <button
               type="submit"

@@ -7,8 +7,9 @@ import { novoLinkClienteAction, salvarClienteAction } from "@/lib/clientes-actio
 import { PACOTES, SETORES } from "@/lib/setores";
 import { Campo, Mensagem } from "./action-form";
 import { CopiarLink } from "./copiar-link";
+import { LogoCampo } from "./logo-campo";
 
-export type ClienteEditavel = { id: string; nome: string; documento: string; email: string; telefone: string; setores: string[] };
+export type ClienteEditavel = { id: string; nome: string; emissor: string; endereco: string; logoUrl?: string; documento: string; email: string; telefone: string; setores: string[] };
 
 function LinkAcesso({ state }: { state: Estado }) {
   if (!state?.linkAtivacao) return null;
@@ -23,7 +24,7 @@ function LinkAcesso({ state }: { state: Estado }) {
 export function ClienteForm({ c }: { c?: ClienteEditavel }) {
   const [state, action, pending] = useActionState(salvarClienteAction, undefined);
   // Campos controlados: em erro (e-mail repetido, por exemplo) nada do que foi digitado se perde
-  const [v, setV] = useState({ nome: c?.nome ?? "", documento: c?.documento ?? "", responsavel: "", email: c?.email ?? "", telefone: c?.telefone ?? "" });
+  const [v, setV] = useState({ nome: c?.nome ?? "", emissor: c?.emissor ?? "", endereco: c?.endereco ?? "", documento: c?.documento ?? "", responsavel: "", email: c?.email ?? "", telefone: c?.telefone ?? "" });
   const [setores, setSetores] = useState<string[]>(c?.setores ?? PACOTES[0].setores);
   const campo = (k: keyof typeof v) => ({ name: k, value: v[k], onChange: (e: { target: { value: string } }) => setV({ ...v, [k]: e.target.value }), className: "input" });
   const pacote = PACOTES.find((p) => p.setores.length === setores.length && p.setores.every((s) => setores.includes(s)))?.id;
@@ -33,11 +34,21 @@ export function ClienteForm({ c }: { c?: ClienteEditavel }) {
     <form action={action} className="space-y-6">
       {c && <input type="hidden" name="id" value={c.id} />}
       <div className="card grid gap-4 p-5 sm:grid-cols-2">
-        <Campo label="Nome do cliente ou evento"><input {...campo("nome")} required minLength={3} /></Campo>
-        <Campo label="CPF ou CNPJ (opcional)"><input {...campo("documento")} /></Campo>
+        <h2 className="font-bold sm:col-span-2">Cliente ou evento</h2>
+        <Campo label="Nome do cliente ou evento" dica="Aparece no painel e nos bilhetes"><input {...campo("nome")} required minLength={3} /></Campo>
+        <LogoCampo atual={c?.logoUrl} />
         {!c && <Campo label="Responsável" dica="Será o administrador do painel deste cliente"><input {...campo("responsavel")} required minLength={3} /></Campo>}
         <Campo label={c ? "E-mail de contato" : "E-mail do responsável"} dica={c ? "Não muda o e-mail de login" : "Usado para entrar no sistema"}><input {...campo("email")} type="email" required /></Campo>
-        <Campo label="WhatsApp"><input {...campo("telefone")} type="tel" /></Campo>
+      </div>
+      <div className="card grid gap-4 p-5 sm:grid-cols-2">
+        <div className="sm:col-span-2">
+          <h2 className="font-bold">Emissor</h2>
+          <p className="text-sm text-slate-500">Quem assina o recibo e o bilhete. O cliente também pode completar depois, em Configurações.</p>
+        </div>
+        <Campo label="Nome ou razão social" dica="Em branco, vale o nome do cliente"><input {...campo("emissor")} /></Campo>
+        <Campo label="CPF ou CNPJ"><input {...campo("documento")} /></Campo>
+        <Campo label="Telefone / WhatsApp"><input {...campo("telefone")} type="tel" /></Campo>
+        <Campo label="Endereço"><input {...campo("endereco")} placeholder="Rua, número, bairro, cidade/UF" /></Campo>
       </div>
       <fieldset className="card p-5">
         <legend className="sr-only">Setores</legend>

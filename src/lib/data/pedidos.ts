@@ -283,6 +283,17 @@ export async function pedidoCompleto(codigo: string): Promise<PedidoPublico | nu
   };
 }
 
+/** De quem é o pedido (marca do documento) e os dados que a função pública não traz. Só no servidor. */
+export async function origemDoPedido(codigo: string) {
+  const { data } = await createAdminClient()
+    .from("pedidos").select("empresa_id, pacote_nome, comprador_documento, caravana:caravanas(nome)").eq("codigo", codigo.toUpperCase().trim()).maybeSingle();
+  if (!data) return null;
+  return {
+    empresaId: data.empresa_id, pacote: data.pacote_nome ?? undefined, compradorDocumento: data.comprador_documento ?? undefined,
+    caravana: (data.caravana as unknown as { nome: string } | null)?.nome,
+  };
+}
+
 /** Soma uma via impressa às passagens do pedido (só perfis de balcão; o banco confere) */
 export async function registrarImpressao(codigo: string) {
   const supabase = (await createClient()) as unknown as DynamicRpcClient;
@@ -359,21 +370,32 @@ export async function pedidosAConferir() {
   return count ?? 0;
 }
 
-/** Primeira passagem de cada pedido (trecho e viagem) e a quantidade de passageiros */
+/** Primeira viagem de cada pedido, quantas viagens ele tem e a quantidade de passageiros */
 export async function resumoPassagens(pedidoIds: string[]) {
-  const resumo = new Map<string, { quantidade: number; viagemId: string; linhaId: string; partida: string; origemOrdem: number; destinoOrdem: number }>();
+  const resumo = new Map<string, { quantidade: number; viagens: number; viagemId: string; linhaId: string; partida: string; origemOrdem: number; destinoOrdem: number }>();
   if (pedidoIds.length === 0) return resumo;
   const supabase = await createClient();
   const { data } = await supabase
     .from("passagens")
     .select("pedido_id, origem_ordem, destino_ordem, viagem:viagens(id, linha_id, partida)")
-    .in("pedido_id", pedidoIds);
+    .in("pedido_id", pedidoIds)
+    .order("viagem_id");
+  const viagens = new Map<string, Set<string>>();
   for (const p of (data ?? []) as unknown as { pedido_id: string; origem_ordem: number; destino_ordem: number; viagem: { id: string; linha_id: string; partida: string } | null }[]) {
+    if (!p.viagem) continue;
+    const vistas = viagens.get(p.pedido_id) ?? new Set<string>();
+    viagens.set(p.pedido_id, vistas.add(p.viagem.id));
     const atual = resumo.get(p.pedido_id);
-    if (atual) atual.quantidade++;
-    else if (p.viagem)
+    if (atual) {
+      atual.viagens = vistas.size;
+      // Passageiros, e não passagens: na ida e volta cada pessoa tem duas. Vale a primeira saída.
+      if (atual.viagemId === p.viagem.id) atual.quantidade++;
+      else if (p.viagem.partida < atual.partida)
+        resumo.set(p.pedido_id, { ...atual, quantidade: 1, viagemId: p.viagem.id, linhaId: p.viagem.linha_id, partida: p.viagem.partida, origemOrdem: p.origem_ordem, destinoOrdem: p.destino_ordem });
+    } else
       resumo.set(p.pedido_id, {
         quantidade: 1,
+        viagens: 1,
         viagemId: p.viagem.id,
         linhaId: p.viagem.linha_id,
         partida: p.viagem.partida,

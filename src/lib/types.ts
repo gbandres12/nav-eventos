@@ -92,6 +92,7 @@ export type Viagem = {
   observacao?: string;
   motivoCancelamento?: string;
   avulsa?: boolean; // criada fora da programação semanal
+  idaId?: string; // na volta: a ida criada junto
 };
 
 export type CanalVenda = "SITE" | "BALCAO" | "AGENCIA" | "WHATSAPP";
@@ -256,7 +257,10 @@ export type Configuracao = {
   empresa: {
     nome: string;
     razaoSocial: string;
-    cnpj: string;
+    cnpj: string; // CPF ou CNPJ do emissor
+    telefone: string;
+    endereco: string;
+    logoUrl?: string;
     whatsapps: { cidade: string; numero: string; link: string }[];
     whatsapp: string;
     email: string;

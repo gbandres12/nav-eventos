@@ -25,7 +25,7 @@ export async function loginAction(
     return { erro: "E-mail ou senha incorretos. Verifique suas credenciais." };
   }
 
-  redirect(redirectTo.startsWith("/") ? redirectTo : "/admin");
+  redirect(/^\/(?![\/\\])/.test(redirectTo) ? redirectTo : "/admin");
 }
 
 export async function logoutAction() {

@@ -16,7 +16,7 @@ export default async function ClienteDetalhe({ params }: PageProps<"/admin/clien
   return (
     <>
       <PageHeader title={c.nome} subtitle={c.ativa ? "Acesso liberado" : "Acesso suspenso"} />
-      <ClienteForm c={{ id: c.id, nome: c.nome, documento: c.documento, email: c.email, telefone: c.telefone, setores: c.setores }} />
+      <ClienteForm c={{ id: c.id, nome: c.nome, emissor: c.emissor, endereco: c.endereco, logoUrl: c.logoUrl, documento: c.documento, email: c.email, telefone: c.telefone, setores: c.setores }} />
       <div className="card mt-6 p-5">
         <h2 className="mb-3 font-bold">Administradores</h2>
         <ul className="space-y-4">

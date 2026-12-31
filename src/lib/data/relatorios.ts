@@ -3,9 +3,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "../supabase/server";
 import { usuarioAtual } from "../auth";
 import { mapLinha, mapViagem, mapPedido, mapPassagem, mapEncomenda, mapCidade, mapPorto, mapEmbarcacao, mapUsuario, mapAgencia } from "./map";
-import type { BilheteAgenciaRel, Cancelamento, CaixaSessao, Convenio, Configuracao } from "../types";
+import type { BilheteAgenciaRel, Cancelamento, CaixaSessao, Convenio } from "../types";
 import type { Db } from "../types";
 import { Filtros } from "../relatorios";
+import { getConfig } from "./utils";
 
 type DbCaixaComMovimentos = {
   id: string;
@@ -184,67 +185,7 @@ export async function buscarBaseDeDadosParaRelatorios(f: Filtros): Promise<Db> {
     ativo: true
   }));
 
-  const conf: Configuracao = configData ? {
-    empresa: {
-      nome: configData.titulo || "Empresa",
-      razaoSocial: "Razão Social",
-      cnpj: "00.000.000/0001-00",
-      whatsapps: [],
-      whatsapp: "5592999999999",
-      email: "contato@empresa.com",
-      tipoServico: "TRANSPORTE AQUAVIÁRIO",
-      beneficios: [],
-      minutosReservaSite: 15
-    },
-    valores: {
-      descontos: { INTEIRA: 0, CRIANCA: 0.5, COLO: 1, IDOSO: 0.5, ESTUDANTE: 0.5, PCD: 1 },
-      isentosTaxa: { INTEIRA: false, CRIANCA: true, COLO: true, IDOSO: true, ESTUDANTE: false, PCD: true },
-      multaCancelamentoPct: 0.2,
-      horasCancelamentoSemMulta: 24,
-      taxaSistemaPct: 0.05
-    },
-    bilhete: {
-      larguraMm: (configData.largura_mm === 58 ? 58 : 80) as 80 | 58,
-      titulo: configData.titulo || "BILHETE DE PASSAGEM",
-      mostrarLogo: configData.mostrar_logo,
-      mostrarValores: configData.mostrar_valores,
-      mostrarQr: configData.mostrar_qr,
-      mostrarBeneficios: configData.mostrar_beneficios,
-      localEmbarque: configData.local_embarque || "",
-      antecedenciaEmbarqueMin: configData.antecedencia_embarque_min || 30,
-      mensagens: []
-    }
-  } : {
-    empresa: {
-      nome: "NavStar",
-      razaoSocial: "NavStar Navegação",
-      cnpj: "00.000.000/0001-00",
-      whatsapps: [],
-      whatsapp: "5592999999999",
-      email: "contato@navstar.com",
-      tipoServico: "TRANSPORTE AQUAVIÁRIO",
-      beneficios: [],
-      minutosReservaSite: 15
-    },
-    valores: {
-      descontos: { INTEIRA: 0, CRIANCA: 0.5, COLO: 1, IDOSO: 0.5, ESTUDANTE: 0.5, PCD: 1 },
-      isentosTaxa: { INTEIRA: false, CRIANCA: true, COLO: true, IDOSO: true, ESTUDANTE: false, PCD: true },
-      multaCancelamentoPct: 0.2,
-      horasCancelamentoSemMulta: 24,
-      taxaSistemaPct: 0.05
-    },
-    bilhete: {
-      larguraMm: 80,
-      titulo: "BILHETE DE PASSAGEM",
-      mostrarLogo: true,
-      mostrarValores: true,
-      mostrarQr: true,
-      mostrarBeneficios: true,
-      localEmbarque: "Porto de Manaus",
-      antecedenciaEmbarqueMin: 30,
-      mensagens: []
-    }
-  };
+  const conf = await getConfig();
 
   return {
     cidades,

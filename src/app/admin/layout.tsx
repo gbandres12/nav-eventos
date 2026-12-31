@@ -19,7 +19,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const empresa = config.empresa;
   return (
     <div className="min-h-screen lg:flex">
-      <Sidebar acesso={{ papel: op.papel, setores: op.setores, donoPlataforma: op.donoPlataforma }} empresa={empresa.nome} />
+      <Sidebar acesso={{ papel: op.papel, setores: op.setores, donoPlataforma: op.donoPlataforma }} empresa={{ nome: empresa.nome, logoUrl: empresa.logoUrl }} />
       <div className="min-w-0 flex-1">
         <header className="no-print flex flex-wrap items-center justify-end gap-3 border-b border-slate-200 bg-white px-4 py-2 lg:h-16 lg:px-8 lg:py-0">
           {podeAcessar(op, "/admin/vender") && (

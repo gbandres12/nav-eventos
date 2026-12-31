@@ -213,3 +213,28 @@ export async function criarViagemAvulsa(d: { linhaId: string; embarcacaoId: stri
   if (error) return falha(error.code === "42501" ? "Só o administrador cria viagens avulsas." : error.message);
   return { ok: true, id: data.id as string };
 }
+
+// ─── Viagem de evento ──────────────────────────────────────────
+
+type TrechoEvento = { dia: string; hora: string; valor: number } | null;
+type LocalEvento = { cidade: string; uf: string; local: string };
+
+/** Data e hora digitadas (horário de Manaus) em ISO; null se inválidas */
+function partidaISO(dia: string, hora: string) {
+  const [y, m, d] = dia.split("-").map(Number);
+  const [hh, mm] = hora.split(":").map(Number);
+  return y && m && d && !Number.isNaN(hh) && !Number.isNaN(mm) ? manausDate(y, m - 1, d, hh, mm).toISOString() : null;
+}
+
+export async function criarViagensEvento(d: { embarcacaoId: string; duracaoMin: number; origem: LocalEvento; destino: LocalEvento; ida: TrechoEvento; volta: TrechoEvento }): Promise<Resultado> {
+  const trecho = (t: TrechoEvento) => (t ? { partida: partidaISO(t.dia, t.hora), valor: Number.isFinite(t.valor) ? t.valor : null } : null);
+  const { error } = await (await banco()).rpc("criar_viagens_evento", {
+    payload: { embarcacao_id: d.embarcacaoId, duracao_min: d.duracaoMin, origem: d.origem, destino: d.destino, ida: trecho(d.ida), volta: trecho(d.volta) },
+  });
+  return error ? falha(error.message) : { ok: true };
+}
+
+export async function ajustarViagemEvento(d: { id: string; dia: string; hora: string; valor: number }): Promise<Resultado> {
+  const { error } = await (await banco()).rpc("ajustar_viagem_evento", { p_viagem_id: d.id, p_partida: partidaISO(d.dia, d.hora), p_valor: Number.isFinite(d.valor) ? d.valor : null });
+  return error ? falha(error.message) : { ok: true };
+}

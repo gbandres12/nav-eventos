@@ -1,4 +1,5 @@
 import { label } from "@/lib/format";
+import { PLATAFORMA } from "@/lib/plataforma";
 import type { ReactNode } from "react";
 
 const TONE: Record<string, string> = {
@@ -28,19 +29,31 @@ export function Badge({ status, children }: { status: string; children?: ReactNo
   );
 }
 
-export function Logo({ light = false, compact = false }: { light?: boolean; compact?: boolean }) {
+/** Marca da plataforma (telas de entrada). Dentro do painel e nos documentos vale a marca do cliente: <Marca>. */
+export function Logo() {
   return (
     <span className="flex items-center gap-2.5">
-      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${light ? "bg-white" : ""}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo-emblema.png" alt="" className={light ? "h-8 w-8" : "h-10 w-10"} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/marca.svg" alt="" className="h-10 w-10" />
+      <span className="text-lg font-extrabold tracking-tight text-rio-900">{PLATAFORMA}</span>
+    </span>
+  );
+}
+
+/** Logo do cliente; sem logo cadastrada, as iniciais do nome */
+export function Marca({ nome, logoUrl, light = false }: { nome: string; logoUrl?: string; light?: boolean }) {
+  const iniciais = nome.split(/\s+/).filter((p) => p.length > 2).map((p) => p[0]).slice(0, 2).join("").toUpperCase() || nome.slice(0, 2).toUpperCase();
+  return (
+    <span className="flex min-w-0 items-center gap-2.5">
+      <span className={`grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl ${logoUrl ? "bg-white p-1" : "bg-rio-600 font-bold text-white"}`}>
+        {logoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={logoUrl} alt="" className="max-h-full max-w-full object-contain" />
+        ) : (
+          iniciais
+        )}
       </span>
-      {!compact && (
-        <span className="leading-none italic">
-          <span className={`block text-[17px] font-extrabold tracking-tight uppercase ${light ? "text-white" : "text-rio-900"}`}>São Tomé</span>
-          <span className={`mt-0.5 block text-[11px] font-extrabold tracking-[0.2em] uppercase ${light ? "text-rio-300" : "text-rubro-500"}`}>Expresso</span>
-        </span>
-      )}
+      <span className={`line-clamp-2 text-[15px] leading-tight font-extrabold ${light ? "text-white" : "text-rio-900"}`}>{nome}</span>
     </span>
   );
 }

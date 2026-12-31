@@ -31,7 +31,7 @@ export function RecuperarForm() {
 
       <div>
         <label className="label mb-1.5 block font-semibold text-slate-700">
-          E-mail funcional cadastrado
+          E-mail cadastrado
         </label>
         <div className="relative">
           <Mail className="absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 text-slate-400" />
@@ -40,7 +40,7 @@ export function RecuperarForm() {
             name="email"
             required
             autoComplete="email"
-            placeholder="operador@saotome.com.br"
+            placeholder="voce@email.com"
             className="input pl-11 text-base"
           />
         </div>

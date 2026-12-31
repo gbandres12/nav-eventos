@@ -44,7 +44,7 @@ export default async function ComprovanteCaixa({ params, searchParams }: PagePro
       </div>
       <article className="bilhete mx-auto w-[80mm] bg-white p-[4mm] font-[Arial,Helvetica,sans-serif] text-[11px] text-black shadow-lg print:shadow-none">
         <p className="text-center text-[13px] font-bold">{config.empresa.nome.toUpperCase()}</p>
-        <p className="text-center text-[9px]">CNPJ {config.empresa.cnpj}</p>
+        <p className="text-center text-[9px]">{config.empresa.cnpj && `CPF/CNPJ ${config.empresa.cnpj}`}</p>
         <p className="mt-2 border-y border-dashed border-black py-1 text-center font-bold">FECHAMENTO DE CAIXA</p>
         <dl className="mt-2 space-y-0.5">
           <Linha k="Operador" v={c.perfis?.nome ?? "—"} />

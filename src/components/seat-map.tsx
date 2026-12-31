@@ -24,7 +24,7 @@ const PONTO: Record<string, string> = { rio: "bg-rio-500", sol: "bg-sol-500", ru
 /** Mapa da lancha na horizontal: proa à direita, fileiras da popa (esq.) para a proa */
 export function SeatMap({ assentos, colunas, ocupados, selecionados = [], onToggle, labels, comodos }: Props) {
   const occ = ocupados instanceof Set ? ocupados : new Set(ocupados);
-  const fileiras = Math.max(...assentos.map((a) => a.fileira));
+  const fileiras = Math.max(0, ...assentos.map((a) => a.fileira));
   const byPos = new Map(assentos.map((a) => [`${a.fileira}-${a.coluna}`, a]));
   // Coluna do mapa (0..n) vira linha visual, de cima (lado D) para baixo (lado A)
   const linhasVisuais = Array.from({ length: colunas }, (_, i) => colunas - 1 - i);
@@ -40,7 +40,7 @@ export function SeatMap({ assentos, colunas, ocupados, selecionados = [], onTogg
                 {linhasVisuais.map((c) => {
                   const any = assentos.find((a) => a.coluna === c);
                   return (
-                    <span key={c} className="flex h-7 items-center">
+                    <span key={c} className="flex h-9 items-center">
                       {any ? any.codigo.replace(/\d+/, "") : ""}
                     </span>
                   );
@@ -50,10 +50,10 @@ export function SeatMap({ assentos, colunas, ocupados, selecionados = [], onTogg
                 <div key={f} className="flex flex-col gap-1">
                   {linhasVisuais.map((c) => {
                     const a = byPos.get(`${f}-${c}`);
-                    if (!a) return <span key={c} className="flex h-7 w-7 items-center justify-center text-[9px] font-semibold text-rio-300">{c === 2 ? f : ""}</span>;
+                    if (!a) return <span key={c} className="flex h-9 w-9 items-center justify-center text-[9px] font-semibold text-rio-300">{c === 2 ? f : ""}</span>;
                     const ocupado = occ.has(a.id);
                     const sel = selecionados.includes(a.id);
-                    const base = "h-7 w-7 rounded-md text-[9px] font-bold transition flex items-center justify-center";
+                    const base = "h-9 w-9 rounded-md text-[11px] font-bold transition flex items-center justify-center";
                     const cls = ocupado
                       ? "bg-slate-300 text-slate-400 cursor-not-allowed"
                       : sel
@@ -75,7 +75,7 @@ export function SeatMap({ assentos, colunas, ocupados, selecionados = [], onTogg
                         onClick={() => onToggle?.(a.id)}
                         className={`${base} ${cls} ${faixa} ${!onToggle && !ocupado ? "cursor-default" : ""}`}
                       >
-                        {a.codigo.replace(/\D/g, "")}
+                        {a.codigo}
                       </button>
                     );
                   })}

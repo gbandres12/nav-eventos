@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { invalidarCatalogo } from "./cache";
 import { redirect } from "next/navigation";
 import type { Estado } from "./admin-actions";
+import { salvarLogo } from "./data/logo";
 import * as precos from "./data/precos";
 import { salvarConfigPix } from "./data/pix";
 import type { TipoChavePix } from "./pix";
@@ -87,29 +88,22 @@ export async function salvarValoresAction(_: Estado, form: FormData): Promise<Es
 }
 
 export async function salvarEmpresaAction(_: Estado, form: FormData): Promise<Estado> {
-  const bloqueio = await soAdmin();
-  if (bloqueio) return bloqueio;
-  const { s, n } = leitor(form);
-  if (s("nome").length < 3 || s("razaoSocial").length < 3) return { erro: "Informe nome e razão social." };
-  if (!(n("minutosReservaSite") >= 5 && n("minutosReservaSite") <= 240)) return { erro: "Reserva do site: de 5 a 240 minutos." };
-  const whatsapps = s("whatsapps")
-    .split("\n")
-    .map((l) => l.split("|").map((x) => x.trim()))
-    .filter((p) => p.length >= 2 && p[0] && p[1])
-    .map(([cidade, numero]) => ({ cidade, numero, link: `55${numero.replace(/\D/g, "")}` }));
-  if (!whatsapps.length) return { erro: "Informe ao menos um WhatsApp no formato “Cidade | (92) 99999-9999”." };
-  const empresa: Configuracao["empresa"] = {
+  const a = await exigirPapel("ADMIN");
+  if (a.erro !== undefined) return { erro: a.erro };
+  const { s } = leitor(form);
+  if (s("nome").length < 3 || s("razaoSocial").length < 3) return { erro: "Informe o nome do evento e o nome do emissor." };
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s("email"))) return { erro: "E-mail inválido." };
+  const r = await precos.salvarEmpresa({
     nome: s("nome"),
     razaoSocial: s("razaoSocial"),
     cnpj: s("cnpj"),
+    telefone: s("telefone"),
+    endereco: s("endereco"),
     email: s("email"),
-    tipoServico: s("tipoServico") || "Expresso",
-    whatsapps,
-    whatsapp: whatsapps[0].link,
     beneficios: s("beneficios").split(",").map((x) => x.trim()).filter(Boolean),
-    minutosReservaSite: Math.round(n("minutosReservaSite")),
-  };
-  return concluir(await precos.salvarEmpresa(empresa), "Dados da empresa salvos.", "/");
+  });
+  if (!r.ok) return { erro: r.erro };
+  return concluir(await salvarLogo(a.op.empresaId, s("logo")), "Dados salvos. Já valem no painel, nos bilhetes e nos recibos.", "/");
 }
 
 export async function salvarBilheteAction(_: Estado, form: FormData): Promise<Estado> {
@@ -123,7 +117,7 @@ export async function salvarBilheteAction(_: Estado, form: FormData): Promise<Es
     mostrarValores: b("mostrarValores"),
     mostrarQr: b("mostrarQr"),
     mostrarBeneficios: b("mostrarBeneficios"),
-    localEmbarque: s("localEmbarque") || "HIDROVIÁRIO",
+    localEmbarque: s("localEmbarque") || "A confirmar",
     antecedenciaEmbarqueMin: Math.max(0, Math.round(n("antecedenciaEmbarqueMin") || 0)),
     mensagens: s("mensagens").split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 6),
   };

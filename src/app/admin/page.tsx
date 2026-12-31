@@ -9,13 +9,12 @@ import { pedidosAConferir } from "@/lib/data/pedidos";
 import { dateShort, dateTime, label, money, time, weekday } from "@/lib/format";
 import { periodoMes } from "@/lib/periodo";
 import { usuarioAtual } from "@/lib/auth";
-import { OnboardingModal } from "@/components/admin/onboarding-modal";
-import { OnboardingChecklist } from "@/components/admin/onboarding-checklist";
+import { PrimeirosPassos } from "@/components/admin/primeiros-passos";
 
 export const metadata = { title: "Painel" };
 
 export default async function Painel({ searchParams }: PageProps<"/admin">) {
-  const { mes, bemvindo } = await searchParams;
+  const { mes } = await searchParams;
   const user = await usuarioAtual();
   const per = periodoMes(mes);
   const [r, proximas, ultimos, encPend, aConferir, linhas] = await Promise.all([
@@ -32,28 +31,12 @@ export default async function Painel({ searchParams }: PageProps<"/admin">) {
   return (
     <>
       <PageHeader
-        title="Painel administrativo"
-        subtitle="Visão geral das vendas e da operação"
+        title="Painel"
+        subtitle="Vendas do mês e próximas viagens"
         actions={<MonthNav base="/admin" {...per} />}
       />
 
-      {user && (
-        <OnboardingModal
-          nome={user.nome}
-          papel={user.papel}
-          abertoInicialmente={bemvindo === "1" || !user.onboardingConcluido}
-        />
-      )}
-
-      {user && !user.onboardingConcluido && (
-        <div className="mb-6">
-          <OnboardingChecklist
-            papel={user.papel}
-            passoSalvo={user.onboardingPasso}
-            concluido={user.onboardingConcluido}
-          />
-        </div>
-      )}
+      {user?.papel === "ADMIN" && <PrimeirosPassos setores={user.setores} />}
 
       {aConferir > 0 && (
         <Link href="/admin/pedidos?status=CONFERIR" className="mb-6 flex items-center gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-900 hover:bg-amber-100">
@@ -65,7 +48,7 @@ export default async function Painel({ searchParams }: PageProps<"/admin">) {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Total vendido" value={money(r.total)} hint={`${r.pedidos} pedidos pagos`} icon={<Banknote size={18} />} />
-        <Stat label="Líquido da empresa" value={money(r.total - r.taxas - r.comissao)} hint={`Comissão agências ${money(r.comissao)} · Taxas ${money(r.taxas)}`} icon={<Landmark size={18} />} />
+        {user?.setores.includes("AGENCIAS") && <Stat label="Líquido da empresa" value={money(r.total - r.taxas - r.comissao)} hint={`Comissão agências ${money(r.comissao)} · Taxas ${money(r.taxas)}`} icon={<Landmark size={18} />} />}
         <Stat label="Passagens vendidas" value={r.passagens.toLocaleString("pt-BR")} hint={`Ticket médio ${money(r.pedidos ? r.total / r.pedidos : 0)}`} icon={<Ticket size={18} />} />
         {temEncomendas && <Stat label="Fretes de encomendas" value={money(r.fretes)} hint={`${r.encomendas} encomendas recebidas`} icon={<Package size={18} />} />}
       </div>
@@ -91,7 +74,7 @@ export default async function Painel({ searchParams }: PageProps<"/admin">) {
           <div className="overflow-x-auto">
             <table className="table-base">
               <thead>
-                <tr><th>Saída</th><th>Linha</th><th>Status</th><th>Lotação</th></tr>
+                <tr><th>Saída</th><th>Trecho</th><th>Status</th><th>Lotação</th></tr>
               </thead>
               <tbody>
                 {proximas.length === 0 && (

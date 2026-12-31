@@ -66,8 +66,7 @@ export type DadosEmbarcacao = {
 };
 
 export async function salvarEmbarcacao(d: DadosEmbarcacao): Promise<Resultado<{ id: string }>> {
-  if (d.nome.trim().length < 3) return falha("Informe o nome da embarcação.");
-  if (d.inscricaoCapitania.trim().length < 5) return falha("Informe a inscrição na Capitania dos Portos.");
+  if (d.nome.trim().length < 2) return falha("Informe o nome da lancha.");
   if (!["ATIVA", "MANUTENCAO", "INATIVA"].includes(d.status)) return falha("Status inválido.");
   if (!(Number.isInteger(d.capacidadePassageiros) && d.capacidadePassageiros > 0)) return falha("Informe a lotação total de passageiros.");
   if (d.ano && (d.ano < 1950 || d.ano > 2100)) return falha("Ano de fabricação inválido.");
@@ -76,7 +75,7 @@ export async function salvarEmbarcacao(d: DadosEmbarcacao): Promise<Resultado<{ 
   const campos = {
     nome: d.nome.trim(),
     tipo: d.tipo || "LANCHA",
-    inscricao_capitania: d.inscricaoCapitania.trim(),
+    inscricao_capitania: d.inscricaoCapitania.trim() || null,
     capacidade_passageiros: d.capacidadePassageiros,
     capacidade_carga_kg: Math.max(0, Math.round(d.capacidadeCargaKg || 0)),
     status: d.status,

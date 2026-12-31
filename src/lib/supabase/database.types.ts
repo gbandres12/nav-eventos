@@ -7,10 +7,30 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: "14.5"
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
   }
   public: {
     Tables: {
@@ -72,6 +92,88 @@ export type Database = {
           },
         ]
       }
+      agencias_parceiras: {
+        Row: {
+          aprovado_em: string | null
+          aprovado_por: string | null
+          bloqueado_ate: string | null
+          created_at: string
+          documento: string | null
+          email: string
+          empresa_id: string
+          id: string
+          motivo_status: string | null
+          nome: string
+          responsavel: string
+          senha_hash: string
+          status: Database["public"]["Enums"]["status_agencia_parceira"]
+          telefone: string
+          tentativas_falhas: number
+          ultimo_login: string | null
+          updated_at: string
+        }
+        Insert: {
+          aprovado_em?: string | null
+          aprovado_por?: string | null
+          bloqueado_ate?: string | null
+          created_at?: string
+          documento?: string | null
+          email: string
+          empresa_id: string
+          id?: string
+          motivo_status?: string | null
+          nome: string
+          responsavel: string
+          senha_hash: string
+          status?: Database["public"]["Enums"]["status_agencia_parceira"]
+          telefone: string
+          tentativas_falhas?: number
+          ultimo_login?: string | null
+          updated_at?: string
+        }
+        Update: {
+          aprovado_em?: string | null
+          aprovado_por?: string | null
+          bloqueado_ate?: string | null
+          created_at?: string
+          documento?: string | null
+          email?: string
+          empresa_id?: string
+          id?: string
+          motivo_status?: string | null
+          nome?: string
+          responsavel?: string
+          senha_hash?: string
+          status?: Database["public"]["Enums"]["status_agencia_parceira"]
+          telefone?: string
+          tentativas_falhas?: number
+          ultimo_login?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agencias_parceiras_aprovado_por_fkey"
+            columns: ["aprovado_por"]
+            isOneToOne: false
+            referencedRelation: "perfis"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agencias_parceiras_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresa_publica"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agencias_parceiras_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       assentos: {
         Row: {
           ativo: boolean
@@ -122,6 +224,182 @@ export type Database = {
             columns: ["embarcacao_id"]
             isOneToOne: false
             referencedRelation: "embarcacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bilhete_agencia_historico: {
+        Row: {
+          agencia_id: string | null
+          bilhete_id: string
+          created_at: string
+          detalhe: Json | null
+          evento: string
+          id: string
+          status_anterior:
+            | Database["public"]["Enums"]["status_bilhete_agencia"]
+            | null
+          status_novo:
+            | Database["public"]["Enums"]["status_bilhete_agencia"]
+            | null
+          usuario_id: string | null
+        }
+        Insert: {
+          agencia_id?: string | null
+          bilhete_id: string
+          created_at?: string
+          detalhe?: Json | null
+          evento: string
+          id?: string
+          status_anterior?:
+            | Database["public"]["Enums"]["status_bilhete_agencia"]
+            | null
+          status_novo?:
+            | Database["public"]["Enums"]["status_bilhete_agencia"]
+            | null
+          usuario_id?: string | null
+        }
+        Update: {
+          agencia_id?: string | null
+          bilhete_id?: string
+          created_at?: string
+          detalhe?: Json | null
+          evento?: string
+          id?: string
+          status_anterior?:
+            | Database["public"]["Enums"]["status_bilhete_agencia"]
+            | null
+          status_novo?:
+            | Database["public"]["Enums"]["status_bilhete_agencia"]
+            | null
+          usuario_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bilhete_agencia_historico_agencia_id_fkey"
+            columns: ["agencia_id"]
+            isOneToOne: false
+            referencedRelation: "agencias_parceiras"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bilhete_agencia_historico_bilhete_id_fkey"
+            columns: ["bilhete_id"]
+            isOneToOne: false
+            referencedRelation: "bilhetes_agencia"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bilhete_agencia_historico_usuario_id_fkey"
+            columns: ["usuario_id"]
+            isOneToOne: false
+            referencedRelation: "perfis"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bilhetes_agencia: {
+        Row: {
+          agencia_id: string
+          codigo_validacao: string
+          created_at: string
+          empresa_id: string
+          id: string
+          numero: string
+          passageiro_id: string
+          passagem_id: string
+          pedido_id: string
+          repasse_pago: boolean
+          repasse_pago_em: string | null
+          status: Database["public"]["Enums"]["status_bilhete_agencia"]
+          taxa_embarque: number
+          updated_at: string
+          valor_cobrado: number
+          valor_piso: number
+          valor_repasse: number
+          valor_tabela: number
+        }
+        Insert: {
+          agencia_id: string
+          codigo_validacao: string
+          created_at?: string
+          empresa_id: string
+          id?: string
+          numero: string
+          passageiro_id: string
+          passagem_id: string
+          pedido_id: string
+          repasse_pago?: boolean
+          repasse_pago_em?: string | null
+          status?: Database["public"]["Enums"]["status_bilhete_agencia"]
+          taxa_embarque?: number
+          updated_at?: string
+          valor_cobrado: number
+          valor_piso: number
+          valor_repasse: number
+          valor_tabela: number
+        }
+        Update: {
+          agencia_id?: string
+          codigo_validacao?: string
+          created_at?: string
+          empresa_id?: string
+          id?: string
+          numero?: string
+          passageiro_id?: string
+          passagem_id?: string
+          pedido_id?: string
+          repasse_pago?: boolean
+          repasse_pago_em?: string | null
+          status?: Database["public"]["Enums"]["status_bilhete_agencia"]
+          taxa_embarque?: number
+          updated_at?: string
+          valor_cobrado?: number
+          valor_piso?: number
+          valor_repasse?: number
+          valor_tabela?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bilhetes_agencia_agencia_id_fkey"
+            columns: ["agencia_id"]
+            isOneToOne: false
+            referencedRelation: "agencias_parceiras"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bilhetes_agencia_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresa_publica"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bilhetes_agencia_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bilhetes_agencia_passageiro_id_fkey"
+            columns: ["passageiro_id"]
+            isOneToOne: false
+            referencedRelation: "passageiros"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bilhetes_agencia_passagem_id_fkey"
+            columns: ["passagem_id"]
+            isOneToOne: true
+            referencedRelation: "passagens"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bilhetes_agencia_pedido_id_fkey"
+            columns: ["pedido_id"]
+            isOneToOne: false
+            referencedRelation: "pedidos"
             referencedColumns: ["id"]
           },
         ]
@@ -272,6 +550,63 @@ export type Database = {
             columns: ["usuario_id"]
             isOneToOne: false
             referencedRelation: "perfis"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      caravanas: {
+        Row: {
+          ativa: boolean
+          created_at: string
+          empresa_id: string
+          id: string
+          nome: string
+          observacao: string | null
+          pagamento: string
+          responsavel_documento: string | null
+          responsavel_nome: string
+          responsavel_telefone: string | null
+          updated_at: string
+        }
+        Insert: {
+          ativa?: boolean
+          created_at?: string
+          empresa_id?: string
+          id?: string
+          nome: string
+          observacao?: string | null
+          pagamento?: string
+          responsavel_documento?: string | null
+          responsavel_nome: string
+          responsavel_telefone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          ativa?: boolean
+          created_at?: string
+          empresa_id?: string
+          id?: string
+          nome?: string
+          observacao?: string | null
+          pagamento?: string
+          responsavel_documento?: string | null
+          responsavel_nome?: string
+          responsavel_telefone?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "caravanas_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresa_publica"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "caravanas_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
             referencedColumns: ["id"]
           },
         ]
@@ -454,6 +789,74 @@ export type Database = {
           },
         ]
       }
+      convenio_tarifas_trecho: {
+        Row: {
+          ativa: boolean
+          convenio_id: string
+          created_at: string
+          destino_ordem: number
+          empresa_id: string
+          id: string
+          linha_id: string
+          origem_ordem: number
+          updated_at: string
+          valor: number
+        }
+        Insert: {
+          ativa?: boolean
+          convenio_id: string
+          created_at?: string
+          destino_ordem: number
+          empresa_id: string
+          id?: string
+          linha_id: string
+          origem_ordem: number
+          updated_at?: string
+          valor: number
+        }
+        Update: {
+          ativa?: boolean
+          convenio_id?: string
+          created_at?: string
+          destino_ordem?: number
+          empresa_id?: string
+          id?: string
+          linha_id?: string
+          origem_ordem?: number
+          updated_at?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "convenio_tarifas_trecho_convenio_id_fkey"
+            columns: ["convenio_id"]
+            isOneToOne: false
+            referencedRelation: "convenios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "convenio_tarifas_trecho_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresa_publica"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "convenio_tarifas_trecho_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "convenio_tarifas_trecho_linha_id_fkey"
+            columns: ["linha_id"]
+            isOneToOne: false
+            referencedRelation: "linhas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       convenios: {
         Row: {
           ativo: boolean
@@ -461,6 +864,7 @@ export type Database = {
           contato: string | null
           created_at: string
           desconto_percentual: number
+          disponivel_agencias: boolean
           empresa_id: string
           faturado: boolean
           id: string
@@ -472,6 +876,7 @@ export type Database = {
           contato?: string | null
           created_at?: string
           desconto_percentual: number
+          disponivel_agencias?: boolean
           empresa_id: string
           faturado?: boolean
           id?: string
@@ -483,6 +888,7 @@ export type Database = {
           contato?: string | null
           created_at?: string
           desconto_percentual?: number
+          disponivel_agencias?: boolean
           empresa_id?: string
           faturado?: boolean
           id?: string
@@ -509,6 +915,7 @@ export type Database = {
         Row: {
           alterado_em: string
           alterado_por: string | null
+          empresa_id: string | null
           id: string
           percentual_anterior: number | null
           percentual_novo: number
@@ -517,6 +924,7 @@ export type Database = {
         Insert: {
           alterado_em?: string
           alterado_por?: string | null
+          empresa_id?: string | null
           id?: string
           percentual_anterior?: number | null
           percentual_novo: number
@@ -525,6 +933,7 @@ export type Database = {
         Update: {
           alterado_em?: string
           alterado_por?: string | null
+          empresa_id?: string | null
           id?: string
           percentual_anterior?: number | null
           percentual_novo?: number
@@ -538,31 +947,134 @@ export type Database = {
             referencedRelation: "perfis"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "descontos_historico_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresa_publica"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "descontos_historico_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
         ]
       }
       descontos_tipo_passageiro: {
         Row: {
-          empresa_id: string
           created_at: string
+          empresa_id: string
+          isento_taxa: boolean
           percentual: number
           tipo: Database["public"]["Enums"]["tipo_passageiro"]
           updated_at: string
         }
         Insert: {
-          empresa_id?: string
           created_at?: string
+          empresa_id: string
+          isento_taxa?: boolean
           percentual: number
           tipo: Database["public"]["Enums"]["tipo_passageiro"]
           updated_at?: string
         }
         Update: {
-          empresa_id?: string
           created_at?: string
+          empresa_id?: string
+          isento_taxa?: boolean
           percentual?: number
           tipo?: Database["public"]["Enums"]["tipo_passageiro"]
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "descontos_tipo_passageiro_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresa_publica"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "descontos_tipo_passageiro_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      despesas: {
+        Row: {
+          categoria: string
+          created_at: string
+          criado_por: string | null
+          data: string
+          descricao: string
+          empresa_id: string
+          fornecedor: string | null
+          id: string
+          updated_at: string
+          valor: number
+          viagem_id: string | null
+        }
+        Insert: {
+          categoria?: string
+          created_at?: string
+          criado_por?: string | null
+          data?: string
+          descricao: string
+          empresa_id?: string
+          fornecedor?: string | null
+          id?: string
+          updated_at?: string
+          valor: number
+          viagem_id?: string | null
+        }
+        Update: {
+          categoria?: string
+          created_at?: string
+          criado_por?: string | null
+          data?: string
+          descricao?: string
+          empresa_id?: string
+          fornecedor?: string | null
+          id?: string
+          updated_at?: string
+          valor?: number
+          viagem_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "despesas_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "perfis"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "despesas_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresa_publica"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "despesas_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "despesas_viagem_id_fkey"
+            columns: ["viagem_id"]
+            isOneToOne: false
+            referencedRelation: "viagens"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       embarcacoes: {
         Row: {
@@ -639,20 +1151,26 @@ export type Database = {
       empresas: {
         Row: {
           ativa: boolean
-          setores: string[]
-          site_publico: boolean
           beneficios: string[] | null
-          cnpj: string
+          cnpj: string | null
           created_at: string
           email: string
+          endereco: string | null
           horas_cancelamento_sem_multa: number
+          horas_confirmacao_pix: number
           id: string
           inscricao_estadual: string | null
           logo_url: string | null
           minutos_reserva_site: number
           multa_cancelamento_pct: number
           nome_fantasia: string
+          pix_chave: string | null
+          pix_cidade: string | null
+          pix_nome: string | null
+          pix_tipo: string | null
           razao_social: string
+          setores: string[]
+          site_publico: boolean
           taxa_sistema_pct: number
           telefone: string
           tipo_servico: string | null
@@ -662,20 +1180,26 @@ export type Database = {
         }
         Insert: {
           ativa?: boolean
-          setores?: string[]
-          site_publico?: boolean
           beneficios?: string[] | null
-          cnpj: string
+          cnpj?: string | null
           created_at?: string
           email: string
+          endereco?: string | null
           horas_cancelamento_sem_multa?: number
+          horas_confirmacao_pix?: number
           id?: string
           inscricao_estadual?: string | null
           logo_url?: string | null
           minutos_reserva_site?: number
           multa_cancelamento_pct?: number
           nome_fantasia: string
+          pix_chave?: string | null
+          pix_cidade?: string | null
+          pix_nome?: string | null
+          pix_tipo?: string | null
           razao_social: string
+          setores?: string[]
+          site_publico?: boolean
           taxa_sistema_pct?: number
           telefone: string
           tipo_servico?: string | null
@@ -685,20 +1209,26 @@ export type Database = {
         }
         Update: {
           ativa?: boolean
-          setores?: string[]
-          site_publico?: boolean
           beneficios?: string[] | null
-          cnpj?: string
+          cnpj?: string | null
           created_at?: string
           email?: string
+          endereco?: string | null
           horas_cancelamento_sem_multa?: number
+          horas_confirmacao_pix?: number
           id?: string
           inscricao_estadual?: string | null
           logo_url?: string | null
           minutos_reserva_site?: number
           multa_cancelamento_pct?: number
           nome_fantasia?: string
+          pix_chave?: string | null
+          pix_cidade?: string | null
+          pix_nome?: string | null
+          pix_tipo?: string | null
           razao_social?: string
+          setores?: string[]
+          site_publico?: boolean
           taxa_sistema_pct?: number
           telefone?: string
           tipo_servico?: string | null
@@ -934,6 +1464,38 @@ export type Database = {
           },
         ]
       }
+      festival_fotos: {
+        Row: {
+          caminho: string
+          created_at: string
+          festival_id: string
+          id: string
+          ordem: number
+        }
+        Insert: {
+          caminho: string
+          created_at?: string
+          festival_id: string
+          id?: string
+          ordem?: number
+        }
+        Update: {
+          caminho?: string
+          created_at?: string
+          festival_id?: string
+          id?: string
+          ordem?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "festival_fotos_festival_id_fkey"
+            columns: ["festival_id"]
+            isOneToOne: false
+            referencedRelation: "festivais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       festival_viagens: {
         Row: {
           festival_id: string
@@ -1018,6 +1580,24 @@ export type Database = {
           },
         ]
       }
+      limites_requisicao: {
+        Row: {
+          chave: string
+          contagem: number
+          janela: string
+        }
+        Insert: {
+          chave: string
+          contagem?: number
+          janela: string
+        }
+        Update: {
+          chave?: string
+          contagem?: number
+          janela?: string
+        }
+        Relationships: []
+      }
       linhas: {
         Row: {
           ativa: boolean
@@ -1053,6 +1633,57 @@ export type Database = {
           },
           {
             foreignKeyName: "linhas_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pacotes: {
+        Row: {
+          ativo: boolean
+          created_at: string
+          descricao: string
+          empresa_id: string
+          id: string
+          nome: string
+          trechos: number
+          updated_at: string
+          valor: number
+        }
+        Insert: {
+          ativo?: boolean
+          created_at?: string
+          descricao?: string
+          empresa_id?: string
+          id?: string
+          nome: string
+          trechos?: number
+          updated_at?: string
+          valor: number
+        }
+        Update: {
+          ativo?: boolean
+          created_at?: string
+          descricao?: string
+          empresa_id?: string
+          id?: string
+          nome?: string
+          trechos?: number
+          updated_at?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pacotes_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresa_publica"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pacotes_empresa_id_fkey"
             columns: ["empresa_id"]
             isOneToOne: false
             referencedRelation: "empresas"
@@ -1182,6 +1813,69 @@ export type Database = {
           },
         ]
       }
+      passageiros: {
+        Row: {
+          aceita_marketing: boolean
+          created_at: string
+          documento: string
+          documento_original: string
+          email: string | null
+          empresa_id: string
+          endereco: string | null
+          id: string
+          nascimento: string | null
+          nome: string
+          observacao: string | null
+          telefone: string | null
+          updated_at: string
+        }
+        Insert: {
+          aceita_marketing?: boolean
+          created_at?: string
+          documento: string
+          documento_original: string
+          email?: string | null
+          empresa_id?: string
+          endereco?: string | null
+          id?: string
+          nascimento?: string | null
+          nome: string
+          observacao?: string | null
+          telefone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          aceita_marketing?: boolean
+          created_at?: string
+          documento?: string
+          documento_original?: string
+          email?: string | null
+          empresa_id?: string
+          endereco?: string | null
+          id?: string
+          nascimento?: string | null
+          nome?: string
+          observacao?: string | null
+          telefone?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "passageiros_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresa_publica"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "passageiros_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       passagens: {
         Row: {
           acrescimo: number
@@ -1199,6 +1893,7 @@ export type Database = {
           nascimento: string | null
           nome: string
           origem_ordem: number
+          passageiro_id: string | null
           pedido_id: string
           qr_token: string
           status: Database["public"]["Enums"]["status_passagem"]
@@ -1227,6 +1922,7 @@ export type Database = {
           nascimento?: string | null
           nome: string
           origem_ordem: number
+          passageiro_id?: string | null
           pedido_id: string
           qr_token: string
           status?: Database["public"]["Enums"]["status_passagem"]
@@ -1255,6 +1951,7 @@ export type Database = {
           nascimento?: string | null
           nome?: string
           origem_ordem?: number
+          passageiro_id?: string | null
           pedido_id?: string
           qr_token?: string
           status?: Database["public"]["Enums"]["status_passagem"]
@@ -1297,6 +1994,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "passagens_passageiro_id_fkey"
+            columns: ["passageiro_id"]
+            isOneToOne: false
+            referencedRelation: "passageiros"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "passagens_pedido_id_fkey"
             columns: ["pedido_id"]
             isOneToOne: false
@@ -1323,9 +2027,11 @@ export type Database = {
         Row: {
           agencia_id: string | null
           canal: Database["public"]["Enums"]["canal_venda"]
+          caravana_id: string | null
           cliente_id: string | null
           codigo: string
           comissao_agencia: number
+          comprador_documento: string | null
           comprador_email: string | null
           comprador_nome: string
           comprador_telefone: string
@@ -1335,6 +2041,9 @@ export type Database = {
           expira_em: string | null
           id: string
           numero: string
+          pacote_id: string | null
+          pacote_nome: string | null
+          pagamento_informado_em: string | null
           status: Database["public"]["Enums"]["status_pedido"]
           subtotal: number
           taxas: number
@@ -1345,9 +2054,11 @@ export type Database = {
         Insert: {
           agencia_id?: string | null
           canal: Database["public"]["Enums"]["canal_venda"]
+          caravana_id?: string | null
           cliente_id?: string | null
           codigo: string
           comissao_agencia?: number
+          comprador_documento?: string | null
           comprador_email?: string | null
           comprador_nome: string
           comprador_telefone: string
@@ -1357,6 +2068,9 @@ export type Database = {
           expira_em?: string | null
           id?: string
           numero: string
+          pacote_id?: string | null
+          pacote_nome?: string | null
+          pagamento_informado_em?: string | null
           status?: Database["public"]["Enums"]["status_pedido"]
           subtotal: number
           taxas?: number
@@ -1367,9 +2081,11 @@ export type Database = {
         Update: {
           agencia_id?: string | null
           canal?: Database["public"]["Enums"]["canal_venda"]
+          caravana_id?: string | null
           cliente_id?: string | null
           codigo?: string
           comissao_agencia?: number
+          comprador_documento?: string | null
           comprador_email?: string | null
           comprador_nome?: string
           comprador_telefone?: string
@@ -1379,6 +2095,9 @@ export type Database = {
           expira_em?: string | null
           id?: string
           numero?: string
+          pacote_id?: string | null
+          pacote_nome?: string | null
+          pagamento_informado_em?: string | null
           status?: Database["public"]["Enums"]["status_pedido"]
           subtotal?: number
           taxas?: number
@@ -1392,6 +2111,13 @@ export type Database = {
             columns: ["agencia_id"]
             isOneToOne: false
             referencedRelation: "agencias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pedidos_caravana_id_fkey"
+            columns: ["caravana_id"]
+            isOneToOne: false
+            referencedRelation: "caravanas"
             referencedColumns: ["id"]
           },
           {
@@ -1416,6 +2142,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "pedidos_pacote_id_fkey"
+            columns: ["pacote_id"]
+            isOneToOne: false
+            referencedRelation: "pacotes"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "pedidos_vendedor_id_fkey"
             columns: ["vendedor_id"]
             isOneToOne: false
@@ -1426,11 +2159,11 @@ export type Database = {
       }
       perfis: {
         Row: {
-          dono_plataforma: boolean
           agencia_id: string | null
           ativo: boolean
           convite_enviado_em: string | null
           created_at: string
+          dono_plataforma: boolean
           empresa_id: string
           id: string
           nome: string
@@ -1442,11 +2175,11 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          dono_plataforma?: boolean
           agencia_id?: string | null
           ativo?: boolean
           convite_enviado_em?: string | null
           created_at?: string
+          dono_plataforma?: boolean
           empresa_id: string
           id: string
           nome: string
@@ -1458,11 +2191,11 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          dono_plataforma?: boolean
           agencia_id?: string | null
           ativo?: boolean
           convite_enviado_em?: string | null
           created_at?: string
+          dono_plataforma?: boolean
           empresa_id?: string
           id?: string
           nome?: string
@@ -1532,10 +2265,10 @@ export type Database = {
       }
       portos: {
         Row: {
-          empresa_id: string
           ativo: boolean
           cidade_id: string
           created_at: string
+          empresa_id: string
           endereco: string | null
           id: string
           nome: string
@@ -1543,10 +2276,10 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          empresa_id?: string
           ativo?: boolean
           cidade_id: string
           created_at?: string
+          empresa_id?: string
           endereco?: string | null
           id?: string
           nome: string
@@ -1554,10 +2287,10 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          empresa_id?: string
           ativo?: boolean
           cidade_id?: string
           created_at?: string
+          empresa_id?: string
           endereco?: string | null
           id?: string
           nome?: string
@@ -1570,6 +2303,20 @@ export type Database = {
             columns: ["cidade_id"]
             isOneToOne: false
             referencedRelation: "cidades"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "portos_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresa_publica"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "portos_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
             referencedColumns: ["id"]
           },
         ]
@@ -1625,6 +2372,61 @@ export type Database = {
             columns: ["origem_parada_id"]
             isOneToOne: false
             referencedRelation: "paradas_linha"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      taxas_embarque_trecho: {
+        Row: {
+          ativa: boolean
+          destino_ordem: number
+          empresa_id: string
+          id: string
+          linha_id: string
+          origem_ordem: number
+          updated_at: string
+          valor: number
+        }
+        Insert: {
+          ativa?: boolean
+          destino_ordem: number
+          empresa_id: string
+          id?: string
+          linha_id: string
+          origem_ordem: number
+          updated_at?: string
+          valor: number
+        }
+        Update: {
+          ativa?: boolean
+          destino_ordem?: number
+          empresa_id?: string
+          id?: string
+          linha_id?: string
+          origem_ordem?: number
+          updated_at?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "taxas_embarque_trecho_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresa_publica"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "taxas_embarque_trecho_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "taxas_embarque_trecho_linha_id_fkey"
+            columns: ["linha_id"]
+            isOneToOne: false
+            referencedRelation: "linhas"
             referencedColumns: ["id"]
           },
         ]
@@ -1693,6 +2495,38 @@ export type Database = {
           },
         ]
       }
+      viagem_pisos: {
+        Row: {
+          created_at: string
+          piso_percentual: number
+          tipo: Database["public"]["Enums"]["tipo_passageiro"]
+          updated_at: string
+          viagem_id: string
+        }
+        Insert: {
+          created_at?: string
+          piso_percentual: number
+          tipo: Database["public"]["Enums"]["tipo_passageiro"]
+          updated_at?: string
+          viagem_id: string
+        }
+        Update: {
+          created_at?: string
+          piso_percentual?: number
+          tipo?: Database["public"]["Enums"]["tipo_passageiro"]
+          updated_at?: string
+          viagem_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "viagem_pisos_viagem_id_fkey"
+            columns: ["viagem_id"]
+            isOneToOne: false
+            referencedRelation: "viagens"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       viagem_tripulantes: {
         Row: {
           tripulante_id: string
@@ -1731,6 +2565,7 @@ export type Database = {
           embarcacao_id: string
           empresa_id: string
           id: string
+          ida_id: string | null
           linha_id: string
           motivo_cancelamento: string | null
           observacao: string | null
@@ -1746,6 +2581,7 @@ export type Database = {
           embarcacao_id: string
           empresa_id: string
           id?: string
+          ida_id?: string | null
           linha_id: string
           motivo_cancelamento?: string | null
           observacao?: string | null
@@ -1761,6 +2597,7 @@ export type Database = {
           embarcacao_id?: string
           empresa_id?: string
           id?: string
+          ida_id?: string | null
           linha_id?: string
           motivo_cancelamento?: string | null
           observacao?: string | null
@@ -1792,10 +2629,112 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "viagens_ida_id_fkey"
+            columns: ["ida_id"]
+            isOneToOne: false
+            referencedRelation: "viagens"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "viagens_linha_id_fkey"
             columns: ["linha_id"]
             isOneToOne: false
             referencedRelation: "linhas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      viagens_extras: {
+        Row: {
+          cliente_contato: string | null
+          cliente_nome: string | null
+          created_at: string
+          criado_por: string | null
+          destino: string
+          embarcacao_id: string
+          empresa_id: string
+          id: string
+          motivo_cancelamento: string | null
+          observacao: string | null
+          origem: string
+          passageiros: number | null
+          saida_ida: string
+          saida_volta: string | null
+          status: Database["public"]["Enums"]["status_viagem"]
+          tipo: Database["public"]["Enums"]["tipo_viagem_extra"]
+          updated_at: string
+          valor_recebido: number
+          valor_total: number
+        }
+        Insert: {
+          cliente_contato?: string | null
+          cliente_nome?: string | null
+          created_at?: string
+          criado_por?: string | null
+          destino: string
+          embarcacao_id: string
+          empresa_id: string
+          id?: string
+          motivo_cancelamento?: string | null
+          observacao?: string | null
+          origem: string
+          passageiros?: number | null
+          saida_ida: string
+          saida_volta?: string | null
+          status?: Database["public"]["Enums"]["status_viagem"]
+          tipo: Database["public"]["Enums"]["tipo_viagem_extra"]
+          updated_at?: string
+          valor_recebido?: number
+          valor_total?: number
+        }
+        Update: {
+          cliente_contato?: string | null
+          cliente_nome?: string | null
+          created_at?: string
+          criado_por?: string | null
+          destino?: string
+          embarcacao_id?: string
+          empresa_id?: string
+          id?: string
+          motivo_cancelamento?: string | null
+          observacao?: string | null
+          origem?: string
+          passageiros?: number | null
+          saida_ida?: string
+          saida_volta?: string | null
+          status?: Database["public"]["Enums"]["status_viagem"]
+          tipo?: Database["public"]["Enums"]["tipo_viagem_extra"]
+          updated_at?: string
+          valor_recebido?: number
+          valor_total?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "viagens_extras_criado_por_fkey"
+            columns: ["criado_por"]
+            isOneToOne: false
+            referencedRelation: "perfis"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viagens_extras_embarcacao_id_fkey"
+            columns: ["embarcacao_id"]
+            isOneToOne: false
+            referencedRelation: "embarcacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viagens_extras_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresa_publica"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viagens_extras_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
             referencedColumns: ["id"]
           },
         ]
@@ -1849,6 +2788,13 @@ export type Database = {
       }
     }
     Functions: {
+      abrir_caixa: { Args: { p_valor_abertura: number }; Returns: Json }
+      agencia_login_falha: { Args: { p_id: string }; Returns: undefined }
+      agencia_login_ok: { Args: { p_id: string }; Returns: undefined }
+      ajustar_viagem_evento: {
+        Args: { p_partida: string; p_valor: number; p_viagem_id: string }
+        Returns: undefined
+      }
       alterar_status_viagem: {
         Args: {
           novo_status: Database["public"]["Enums"]["status_viagem"]
@@ -1891,9 +2837,17 @@ export type Database = {
           viagem_id: string
         }[]
       }
+      cancelar_bilhete_agencia: {
+        Args: { p_agencia_id: string; p_bilhete_id: string; p_motivo?: string }
+        Returns: Json
+      }
       cancelar_pedido: {
         Args: { codigo: string; motivo?: string }
         Returns: Json
+      }
+      checar_limite: {
+        Args: { p_chave: string; p_janela_seg: number; p_max: number }
+        Returns: boolean
       }
       confirmar_pagamento: {
         Args: { p_codigo?: string; p_gateway_id?: string }
@@ -1901,14 +2855,102 @@ export type Database = {
       }
       criar_encomenda: { Args: { payload: Json }; Returns: Json }
       criar_pedido_balcao: { Args: { payload: Json }; Returns: Json }
+      criar_pedido_evento: { Args: { payload: Json }; Returns: Json }
       criar_pedido_site: { Args: { payload: Json }; Returns: Json }
+      criar_viagens_evento: { Args: { payload: Json }; Returns: Json }
+      fechar_caixa: {
+        Args: { p_observacao?: string; p_valor_contado: number }
+        Returns: Json
+      }
+      informar_pagamento: { Args: { codigo: string }; Returns: Json }
+      lotacao_por_trecho: {
+        Args: { p_viagem_id: string }
+        Returns: {
+          capacidade: number
+          livres: number
+          ocupados: number
+          ordem_destino: number
+          ordem_origem: number
+          porto_destino: string
+          porto_origem: string
+        }[]
+      }
+      marcar_repasse_agencia: {
+        Args: {
+          p_bilhete_ids: string[]
+          p_empresa_id: string
+          p_observacao?: string
+          p_pago: boolean
+          p_usuario_id: string
+        }
+        Returns: Json
+      }
+      movimentar_caixa: {
+        Args: { p_observacao?: string; p_tipo: string; p_valor: number }
+        Returns: Json
+      }
       pedido_publico: { Args: { codigo: string }; Returns: Json }
+      precos_agencia_trecho: {
+        Args: {
+          p_convenio_id?: string
+          p_destino_ordem: number
+          p_origem_ordem: number
+          p_viagem_id: string
+        }
+        Returns: {
+          taxa_embarque: number
+          tipo: Database["public"]["Enums"]["tipo_passageiro"]
+          valor_piso: number
+          valor_tabela: number
+        }[]
+      }
       rastrear_encomenda: { Args: { codigo: string }; Returns: Json }
+      receber_pedido: {
+        Args: { p_codigo: string; p_metodo: string }
+        Returns: Json
+      }
+      registrar_impressao: { Args: { p_codigo: string }; Returns: Json }
+      resultado_evento: { Args: never; Returns: Json }
+      resumo_agencias_parceiras: {
+        Args: { p_fim: string; p_inicio: string }
+        Returns: {
+          a_devolver: number
+          a_receber: number
+          a_receber_qtd: number
+          agencia_id: string
+          bilhetes_periodo: number
+          margem_periodo: number
+          repasse_periodo: number
+          vendido_periodo: number
+        }[]
+      }
       resumo_financeiro: {
         Args: { fim: string; inicio: string }
         Returns: Json
       }
+      salvar_mapa_assentos: {
+        Args: { p_assentos: Json; p_colunas: number; p_embarcacao_id: string }
+        Returns: Json
+      }
+      transferir_bilhete_agencia: {
+        Args: {
+          p_bilhete_id: string
+          p_empresa_id: string
+          p_motivo?: string
+          p_passageiro: Json
+          p_usuario_id: string
+        }
+        Returns: Json
+      }
+      trocar_poltrona: {
+        Args: { p_assento_id: string; p_passagem_id: string }
+        Returns: Json
+      }
       validar_embarque: { Args: { qr_token: string }; Returns: Json }
+      vender_passagem_agencia: {
+        Args: { p_agencia_id: string; p_dados: Json }
+        Returns: Json
+      }
     }
     Enums: {
       canal_venda: "SITE" | "BALCAO" | "AGENCIA" | "WHATSAPP"
@@ -1927,6 +2969,8 @@ export type Database = {
         | "FATURADO"
       pagador_frete: "REMETENTE" | "DESTINATARIO"
       papel_usuario: "ADMIN" | "GERENTE" | "VENDEDOR" | "CONFERENTE"
+      status_agencia_parceira: "PENDENTE" | "APROVADA" | "SUSPENSA" | "RECUSADA"
+      status_bilhete_agencia: "EMITIDO" | "CANCELADO" | "TRANSFERIDO"
       status_embarcacao: "ATIVA" | "MANUTENCAO" | "INATIVA"
       status_encomenda:
         | "RECEBIDA"
@@ -1962,6 +3006,7 @@ export type Database = {
         | "IDOSO"
         | "ESTUDANTE"
         | "PCD"
+      tipo_viagem_extra: "EXTRA" | "FRETAMENTO"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -2087,6 +3132,9 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
   public: {
     Enums: {
       canal_venda: ["SITE", "BALCAO", "AGENCIA", "WHATSAPP"],
@@ -2107,6 +3155,8 @@ export const Constants = {
       ],
       pagador_frete: ["REMETENTE", "DESTINATARIO"],
       papel_usuario: ["ADMIN", "GERENTE", "VENDEDOR", "CONFERENTE"],
+      status_agencia_parceira: ["PENDENTE", "APROVADA", "SUSPENSA", "RECUSADA"],
+      status_bilhete_agencia: ["EMITIDO", "CANCELADO", "TRANSFERIDO"],
       status_embarcacao: ["ATIVA", "MANUTENCAO", "INATIVA"],
       status_encomenda: [
         "RECEBIDA",
@@ -2147,6 +3197,8 @@ export const Constants = {
         "ESTUDANTE",
         "PCD",
       ],
+      tipo_viagem_extra: ["EXTRA", "FRETAMENTO"],
     },
   },
 } as const
+

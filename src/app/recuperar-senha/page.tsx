@@ -3,8 +3,7 @@ import { Logo } from "@/components/ui";
 import { RecuperarForm } from "./recuperar-form";
 
 export const metadata = {
-  title: "Recuperar Senha | São Tomé Expresso",
-  description: "Recupere seu acesso ao Painel de Operações da São Tomé Expresso.",
+  title: "Recuperar senha",
 };
 
 export default function RecuperarSenhaPage() {
@@ -19,7 +18,7 @@ export default function RecuperarSenhaPage() {
             Recuperar Senha
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Digite seu e-mail funcional para receber o link de redefinição de acesso.
+            Digite seu e-mail para receber o link de redefinição de acesso.
           </p>
         </div>
 

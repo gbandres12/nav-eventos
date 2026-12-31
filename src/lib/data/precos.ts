@@ -151,24 +151,15 @@ export async function historicoDescontos(limite = 20) {
 
 // ─── Empresa, regras de valores e bilhete ──────────────────────
 
-export async function salvarEmpresa(e: Configuracao["empresa"]): Promise<Resultado> {
+type DadosEmpresa = Pick<Configuracao["empresa"], "nome" | "razaoSocial" | "cnpj" | "telefone" | "endereco" | "email" | "beneficios">;
+
+export async function salvarEmpresa(e: DadosEmpresa): Promise<Resultado> {
   const id = await empresaDoUsuario();
   if (!id) return falha("Empresa do usuário não encontrada.");
   const supabase = await createClient();
   const r = await supabase
     .from("empresas")
-    .update({
-      nome_fantasia: e.nome,
-      razao_social: e.razaoSocial,
-      cnpj: e.cnpj,
-      email: e.email,
-      whatsapp: e.whatsapp,
-      telefone: e.whatsapps[0]?.numero ?? "",
-      minutos_reserva_site: e.minutosReservaSite,
-      tipo_servico: e.tipoServico,
-      beneficios: e.beneficios,
-      whatsapps: e.whatsapps.map(({ cidade, numero }) => ({ cidade, numero })),
-    } as never)
+    .update({ nome_fantasia: e.nome, razao_social: e.razaoSocial, cnpj: e.cnpj || null, email: e.email, telefone: e.telefone, endereco: e.endereco || null, beneficios: e.beneficios })
     .eq("id", id)
     .select("id");
   if (r.error) return falha(r.error.message);

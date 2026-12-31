@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
-import { CONFIG_CLIENTE, CONFIG_PADRAO } from "../padroes";
+import { CONFIG_PADRAO } from "../padroes";
+import { createAdminClient } from "../supabase/admin";
 import { addMinutes } from "../format";
 import { cidades, portos, linhas, embarcacoes } from "./catalogo";
 import { assentosOcupados, viagensAdmin, viagem } from "./viagens";
@@ -184,38 +185,56 @@ export async function livresSemAcrescimo(viagemId: string, origem: number, desti
   return e.assentos.filter((a) => !ocup.has(a.id) && !(acr[a.id] > 0)).length;
 }
 
-/**
- * Configuração da empresa lida do banco (empresa_publica, empresas, descontos_tipo_passageiro, configuracoes_bilhete).
- * O que ainda não estiver cadastrado cai no padrão real da São Tomé Expresso (CONFIG_PADRAO), nunca em dados inventados.
- */
+type Linha = Record<string, unknown>;
+
+/** Configuração da empresa de quem está logado (ou, no site público, da empresa do site) */
 export const getConfig = cache(async (): Promise<Configuracao> => {
   const supabase = await createClient();
-  const [{ data: emp }, { data: descontos }, { data: interna }, { data: bilhete }] = await Promise.all([
+  const [{ data: publica }, { data: descontos }, { data: interna }, { data: bilhete }] = await Promise.all([
     supabase.from("empresa_publica").select("*").limit(1).maybeSingle(),
     supabase.from("descontos_tipo_passageiro").select("*"),
-    // Só o usuário logado da empresa lê estas duas; para o visitante, valem os padrões
+    // Só o usuário logado da empresa lê estas duas; para o visitante, vale a visão pública
     supabase.from("empresas").select("*").limit(1).maybeSingle(),
-    supabase.from("configuracoes_bilhete" as never).select("*").limit(1).maybeSingle(),
+    supabase.from("configuracoes_bilhete").select("*").limit(1).maybeSingle(),
   ]);
-  const e = (emp ?? {}) as Record<string, unknown>;
-  // Os padrões são os dados reais da São Tomé (CNPJ, WhatsApp): outro cliente nunca pode herdá-los
-  const p = !emp || (interna as { site_publico?: boolean } | null)?.site_publico !== false ? CONFIG_PADRAO : CONFIG_CLIENTE;
+  return montarConfig({ ...publica, ...interna }, (descontos ?? []) as DescontoTipo[], bilhete);
+});
+
+/** Marca, emissor e modelo do bilhete do dono de um documento: quem abre o link (sem login) vê a marca certa */
+export const configDaEmpresa = cache(async (empresaId: string): Promise<Configuracao> => {
+  const banco = createAdminClient();
+  const [{ data: empresa }, { data: descontos }, { data: bilhete }] = await Promise.all([
+    banco.from("empresas").select("*").eq("id", empresaId).maybeSingle(),
+    banco.from("descontos_tipo_passageiro").select("*").eq("empresa_id", empresaId),
+    banco.from("configuracoes_bilhete").select("*").eq("empresa_id", empresaId).maybeSingle(),
+  ]);
+  return montarConfig(empresa ?? {}, (descontos ?? []) as DescontoTipo[], bilhete);
+});
+
+type DescontoTipo = { tipo: string; percentual: number; isento_taxa?: boolean };
+
+/** O que ainda não foi cadastrado cai em CONFIG_PADRAO, que é neutro */
+function montarConfig(e: Linha, descontos: DescontoTipo[], bilhete: Linha | null): Configuracao {
+  const p = CONFIG_PADRAO;
   const whatsapps = Array.isArray(e.whatsapps) && e.whatsapps.length
     ? (e.whatsapps as { cidade: string; numero: string }[]).map((w) => ({ ...w, link: `55${String(w.numero).replace(/\D/g, "")}` }))
     : p.empresa.whatsapps;
   const desc = { ...p.valores.descontos } as Record<TipoPassageiro, number>;
   const isentosTaxa = { INTEIRA: false, CRIANCA: false, COLO: true, IDOSO: false, ESTUDANTE: false, PCD: false } as Record<TipoPassageiro, boolean>;
-  for (const d of (descontos ?? []) as { tipo: string; percentual: number; isento_taxa?: boolean }[]) {
+  for (const d of descontos) {
     if (d.tipo in desc) desc[d.tipo as TipoPassageiro] = Number(d.percentual) / 100;
     if (d.tipo in isentosTaxa && typeof d.isento_taxa === "boolean") isentosTaxa[d.tipo as TipoPassageiro] = d.isento_taxa;
   }
-  const v = (interna ?? {}) as Record<string, unknown>;
-  const b = (bilhete ?? null) as Record<string, unknown> | null;
+  const v = e;
+  const b = bilhete;
   return {
     empresa: {
       nome: (e.nome_fantasia as string) || p.empresa.nome,
       razaoSocial: (e.razao_social as string) || p.empresa.razaoSocial,
       cnpj: (e.cnpj as string) || p.empresa.cnpj,
+      telefone: (e.telefone as string) || p.empresa.telefone,
+      endereco: (e.endereco as string) || p.empresa.endereco,
+      logoUrl: (e.logo_url as string) || undefined,
       whatsapps,
       whatsapp: (e.whatsapp as string) || whatsapps[0]?.link || p.empresa.whatsapp,
       email: (e.email as string) || p.empresa.email,
@@ -244,4 +263,4 @@ export const getConfig = cache(async (): Promise<Configuracao> => {
         }
       : p.bilhete,
   };
-});
+}

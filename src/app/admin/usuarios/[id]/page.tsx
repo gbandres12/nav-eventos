@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/ui";
 import { garantirAcesso } from "@/lib/sessao";
 import { usuario as buscarUsuario, agencias as buscarAgencias, linhas as buscarLinhas } from "@/lib/data";
 
-export const metadata = { title: "Editar Usuário | NavStar" };
+export const metadata = { title: "Editar usuário" };
 
 export default async function EditarUsuario({ params }: { params: Promise<{ id: string }> }) {
   await garantirAcesso("/admin/usuarios");

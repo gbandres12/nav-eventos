@@ -1,5 +1,6 @@
 "use server";
 
+import { dateTime } from "./format";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { exigirPapel } from "./sessao";
@@ -87,8 +88,8 @@ export async function validarBilhete(_: EmbarqueState, form: FormData): Promise<
   revalidatePath("/admin", "layout");
   
   // A RPC devolve { passageiro: { nome }, assento: "12A" | "Livre", ... }
-  const res = r.resultado as { passageiro?: { nome?: string }; assento?: string } | null;
-  const extra = res?.passageiro ? { passageiro: res.passageiro.nome, assento: res.assento } : {};
+  const res = r.resultado as { passageiro?: { nome?: string }; assento?: string; linha?: string; partida?: string } | null;
+  const extra = res?.passageiro ? { passageiro: res.passageiro.nome, assento: res.assento, viagem: res.partida && `${res.linha}, ${dateTime(res.partida)}` } : {};
   return r.ok ? { ok: true, mensagem: "Embarque liberado", ...extra } : { ok: false, mensagem: r.erro, ...extra };
 }
 

@@ -9,21 +9,29 @@ import { embarcacao as buscarEmbarcacao } from "@/lib/data/catalogo";
 import { comodos as listarComodos } from "@/lib/data/frota";
 import { money } from "@/lib/format";
 
-export const metadata = { title: "Embarcação" };
+export const metadata = { title: "Lancha" };
 
-export default async function EditarEmbarcacao({ params }: PageProps<"/admin/embarcacoes/[id]">) {
-  await garantirAcesso("/admin/embarcacoes");
+export default async function EditarEmbarcacao({ params, searchParams }: PageProps<"/admin/embarcacoes/[id]">) {
+  const op = await garantirAcesso("/admin/embarcacoes");
+  const nova = (await searchParams).nova === "1";
   const { id } = await params;
   const e = await buscarEmbarcacao(id);
   if (!e) notFound();
   const cms = await listarComodos(e.id);
   return (
     <>
-      <Link href="/admin/embarcacoes" className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-rio-700"><ChevronLeft size={16} /> Embarcações</Link>
+      <Link href="/admin/embarcacoes" className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-rio-700"><ChevronLeft size={16} /> Lanchas</Link>
       <PageHeader title={e.nome} subtitle={<span className="flex items-center gap-2">{`${e.assentos.length} poltronas · lotação ${e.capacidadePassageiros}`} <Badge status={e.status} /></span>} />
 
+      {nova && (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-900">
+          <span><strong>Lancha cadastrada.</strong> Confira o mapa abaixo ou siga para criar a viagem.</span>
+          <Link href="/admin/viagens/nova" className="btn-primary">Criar viagem</Link>
+        </div>
+      )}
+
       <div className="card p-6">
-        <h2 className="mb-4 font-bold">Dados da embarcação</h2>
+        <h2 className="mb-4 font-bold">Dados da lancha</h2>
         <EmbarcacaoForm e={e} />
       </div>
 
@@ -37,9 +45,10 @@ export default async function EditarEmbarcacao({ params }: PageProps<"/admin/emb
             O mapa tem {e.assentos.length} poltronas, mas a lotação cadastrada é {e.capacidadePassageiros}: a venda para quando atinge a lotação.
           </p>
         )}
-        <EditorMapa embarcacaoId={e.id} assentos={e.assentos} colunasIniciais={e.colunasMapa} comodos={cms.filter((c) => c.ativo).map(({ id, nome, cor, acrescimo }) => ({ id, nome, cor, acrescimo }))} />
+        {e.assentoLivre ? <p className="text-sm text-slate-500">Esta lancha usa assento livre, sem poltrona numerada.</p> : <EditorMapa embarcacaoId={e.id} assentos={e.assentos} colunasIniciais={e.colunasMapa} comodos={cms.filter((c) => c.ativo).map(({ id, nome, cor, acrescimo }) => ({ id, nome, cor, acrescimo }))} />}
       </div>
 
+      {op.setores.includes("ROTAS") && (
       <div className="card mt-6 overflow-x-auto">
         <div className="flex items-center justify-between p-5">
           <h2 className="font-bold">Cômodos desta embarcação</h2>
@@ -59,6 +68,7 @@ export default async function EditarEmbarcacao({ params }: PageProps<"/admin/emb
           </tbody>
         </table>
       </div>
+      )}
     </>
   );
 }

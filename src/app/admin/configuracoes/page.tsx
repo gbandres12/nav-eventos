@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ActionForm, Campo, Checkbox } from "@/components/admin/action-form";
+import { LogoCampo } from "@/components/admin/logo-campo";
 import { PageHeader } from "@/components/ui";
 import { salvarBilheteAction, salvarEmpresaAction, salvarPixAction, salvarValoresAction } from "@/lib/precos-actions";
 import { QR } from "@/components/qr";
@@ -14,7 +15,7 @@ import type { Configuracao, TipoPassageiro } from "@/lib/types";
 export const metadata = { title: "Configurações" };
 
 const ABAS = [
-  ["empresa", "Empresa"],
+  ["empresa", "Marca e emissor"],
   ["valores", "Valores e regras"],
   ["bilhete", "Bilhete"],
   ["pagamento", "Pagamento (PIX)"],
@@ -27,7 +28,7 @@ export default async function Configuracoes({ searchParams }: PageProps<"/admin/
   const cfg = await getConfig();
   return (
     <>
-      <PageHeader title="Configurações" subtitle="Dados da empresa, descontos e regras de cancelamento, e o modelo do bilhete impresso" />
+      <PageHeader title="Configurações" subtitle="Sua logo e seus dados, descontos, bilhete e PIX" />
       <div className="mb-6 flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl bg-slate-200/60 p-1">
         {ABAS.map(([k, l]) => (
           <Link key={k} href={`/admin/configuracoes?aba=${k}`} className={`shrink-0 rounded-lg px-4 py-2 text-sm font-semibold whitespace-nowrap ${aba === k ? "bg-white text-rio-800 shadow" : "text-slate-500 hover:text-slate-800"}`}>{l}</Link>
@@ -44,18 +45,20 @@ export default async function Configuracoes({ searchParams }: PageProps<"/admin/
 function Empresa({ e }: { e: Configuracao["empresa"] }) {
   return (
     <div className="card max-w-3xl p-6">
-      <ActionForm action={salvarEmpresaAction}>
+      <ActionForm action={salvarEmpresaAction} manterValores>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Campo label="Nome fantasia"><input name="nome" required defaultValue={e.nome} className="input" /></Campo>
-          <Campo label="Tipo de serviço" dica="Aparece no bilhete (TIPO)"><input name="tipoServico" defaultValue={e.tipoServico} className="input" /></Campo>
-          <Campo label="Razão social" className="sm:col-span-2"><input name="razaoSocial" required defaultValue={e.razaoSocial} className="input" /></Campo>
-          <Campo label="CNPJ"><input name="cnpj" defaultValue={e.cnpj} className="input" /></Campo>
-          <Campo label="E-mail"><input name="email" type="email" defaultValue={e.email} className="input" /></Campo>
-          <Campo label="WhatsApp (um por linha: Cidade | número)" className="sm:col-span-2" dica="O primeiro é o principal, usado nos botões do site.">
-            <textarea name="whatsapps" rows={3} defaultValue={e.whatsapps.map((w) => `${w.cidade} | ${w.numero}`).join("\n")} className="input font-mono text-xs" />
-          </Campo>
-          <Campo label="Benefícios a bordo (separados por vírgula)" className="sm:col-span-2"><input name="beneficios" defaultValue={e.beneficios.join(", ")} className="input" /></Campo>
-          <Campo label="Reserva no site (minutos para pagar)"><input name="minutosReservaSite" type="number" min={5} max={240} defaultValue={e.minutosReservaSite} className="input" /></Campo>
+          <Campo label="Nome do evento ou empresa" dica="Aparece no painel e nos bilhetes"><input name="nome" required minLength={3} defaultValue={e.nome} className="input" /></Campo>
+          <LogoCampo key={e.logoUrl} atual={e.logoUrl} />
+          <div className="border-t border-slate-100 pt-4 sm:col-span-2">
+            <h2 className="font-bold">Emissor</h2>
+            <p className="text-sm text-slate-500">Quem assina o recibo e o bilhete.</p>
+          </div>
+          <Campo label="Nome ou razão social"><input name="razaoSocial" required minLength={3} defaultValue={e.razaoSocial} className="input" /></Campo>
+          <Campo label="CPF ou CNPJ"><input name="cnpj" defaultValue={e.cnpj} className="input" /></Campo>
+          <Campo label="Telefone / WhatsApp"><input name="telefone" type="tel" defaultValue={e.telefone} className="input" /></Campo>
+          <Campo label="E-mail"><input name="email" type="email" required defaultValue={e.email} className="input" /></Campo>
+          <Campo label="Endereço" className="sm:col-span-2"><input name="endereco" defaultValue={e.endereco} className="input" placeholder="Rua, número, bairro, cidade/UF" /></Campo>
+          <Campo label="O que tem a bordo (opcional, separado por vírgula)" className="sm:col-span-2" dica="Aparece no bilhete. Ex.: água, lanche, colete"><input name="beneficios" defaultValue={e.beneficios.join(", ")} className="input" /></Campo>
         </div>
       </ActionForm>
     </div>
@@ -84,7 +87,7 @@ function Valores({ v, historico }: { v: Configuracao["valores"]; historico: Hist
             ))}
           </div>
           <p className="mt-2 text-xs text-slate-500">
-            Os preços da inteira ficam em <Link href="/admin/trechos" className="font-semibold text-rio-700 hover:underline">Trechos e preços</Link>.
+            O preço da inteira fica em cada <Link href="/admin/viagens" className="font-semibold text-rio-700 hover:underline">viagem</Link>.
           </p>
 
           <h2 className="mt-6 mb-3 font-bold">Cancelamento</h2>
@@ -93,10 +96,7 @@ function Valores({ v, historico }: { v: Configuracao["valores"]; historico: Hist
             <Campo label="Multa depois desse prazo (%)"><input name="multaCancelamentoPct" type="number" min={0} max={100} step="0.5" defaultValue={v.multaCancelamentoPct} className="input" /></Campo>
           </div>
 
-          <h2 className="mt-6 mb-3 font-bold">Plataforma</h2>
-          <Campo label="Porcentagem do sistema (%)" dica="Usada no relatório “Porcentagem do sistema”." className="max-w-xs">
-            <input name="taxaSistemaPct" type="number" min={0} max={30} step="0.1" defaultValue={v.taxaSistemaPct} className="input" />
-          </Campo>
+          <input type="hidden" name="taxaSistemaPct" value={v.taxaSistemaPct} />
         </ActionForm>
       </div>
       <div className="card h-fit overflow-x-auto">
@@ -135,7 +135,7 @@ function Bilhete({ b }: { b: Configuracao["bilhete"] }) {
             </select>
           </Campo>
           <Campo label="Título"><input name="titulo" defaultValue={b.titulo} className="input" /></Campo>
-          <Campo label="Local de embarque (campo EMBARQUE)"><input name="localEmbarque" defaultValue={b.localEmbarque} className="input" /></Campo>
+          <input type="hidden" name="localEmbarque" value={b.localEmbarque} />
           <Campo label="Horário de embarque: minutos antes da saída"><input name="antecedenciaEmbarqueMin" type="number" min={0} max={240} defaultValue={b.antecedenciaEmbarqueMin} className="input" /></Campo>
         </div>
         <fieldset className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -162,10 +162,9 @@ function Pagamento({ pix }: { pix: ConfigPix }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,40rem)_1fr]">
       <div className="card p-6">
-        <h2 className="mb-1 font-bold">Chave PIX que recebe as vendas do site</h2>
+        <h2 className="mb-1 font-bold">Chave PIX que recebe as vendas</h2>
         <p className="mb-4 text-sm text-slate-500">
-          O site gera, para cada pedido, um QR Code com o valor exato e o código do pedido. O cliente paga, avisa pelo WhatsApp e a
-          equipe confirma em <Link href="/admin/pedidos?status=AGUARDANDO_PAGAMENTO" className="font-semibold text-rio-700 hover:underline">Pedidos</Link>.
+          Na venda por PIX, o sistema mostra um QR Code com o valor exato para o cliente pagar na hora.
         </p>
         <ActionForm action={salvarPixAction} submit="Salvar dados do PIX">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -174,22 +173,16 @@ function Pagamento({ pix }: { pix: ConfigPix }) {
                 {TIPOS_CHAVE_PIX.map((t) => <option key={t.valor} value={t.valor}>{t.rotulo}</option>)}
               </select>
             </Campo>
-            <Campo label="Chave PIX" dica="Ex.: 06.326.986/0001-70, (92) 99127-4661 ou e-mail">
+            <Campo label="Chave PIX" dica="Ex.: 00.000.000/0001-00, (92) 99999-9999 ou e-mail">
               <input name="pixChave" required defaultValue={r?.chave} className="input" />
             </Campo>
             <Campo label="Nome do recebedor" dica="Como aparece no banco. Até 25 letras, sem acento.">
-              <input name="pixNome" required maxLength={60} defaultValue={r?.nome} className="input" placeholder="SAO TOME EXPRESSO" />
+              <input name="pixNome" required maxLength={60} defaultValue={r?.nome} className="input" placeholder="NOME COMO NO BANCO" />
             </Campo>
             <Campo label="Cidade do recebedor" dica="Até 15 letras.">
               <input name="pixCidade" required maxLength={40} defaultValue={r?.cidade} className="input" placeholder="MANAUS" />
             </Campo>
-            <Campo label="Tempo para conferir (horas)" dica="Depois do “Já paguei”, as poltronas ficam seguras por este tempo (até 1 h antes da saída).">
-              <input name="horasConfirmacao" type="number" min={1} max={48} defaultValue={pix.horasConfirmacao} className="input" />
-            </Campo>
-            <div className="text-sm text-slate-500 sm:pt-7">
-              Tempo para pagar: <strong>{pix.minutosReserva} min</strong> — altere na aba{" "}
-              <Link href="/admin/configuracoes?aba=empresa" className="font-semibold text-rio-700 hover:underline">Empresa</Link>.
-            </div>
+            <input type="hidden" name="horasConfirmacao" value={pix.horasConfirmacao} />
           </div>
         </ActionForm>
       </div>
@@ -203,7 +196,7 @@ function Pagamento({ pix }: { pix: ConfigPix }) {
           </>
         ) : (
           <p className="text-sm text-slate-500">
-            Sem chave cadastrada, o site reserva as poltronas e orienta o cliente a pagar pelo WhatsApp.
+            Sem chave cadastrada, a venda por PIX funciona, mas sem o QR Code com o valor.
           </p>
         )}
       </div>

@@ -11,7 +11,7 @@ const ROTULO_ACAO: Partial<Record<StatusViagem, string>> = {
 };
 
 /** Painel de gestão da viagem (só gerente/admin) */
-export function ViagemControles({ v, proximos, tripulantes }: { v: Viagem; proximos: StatusViagem[]; tripulantes: Tripulante[] }) {
+export function ViagemControles({ v, proximos, tripulantes, comTripulacao }: { v: Viagem; proximos: StatusViagem[]; tripulantes: Tripulante[]; comTripulacao: boolean }) {
   const encerrada = v.status === "CONCLUIDA" || v.status === "CANCELADA";
   const funcoes = [...new Set(tripulantes.map((t) => t.funcao))];
   return (
@@ -19,7 +19,7 @@ export function ViagemControles({ v, proximos, tripulantes }: { v: Viagem; proxi
       <div className="card p-5">
         <h2 className="mb-1 font-bold">Status da viagem</h2>
         <p className="mb-4 text-sm text-slate-500">
-          {encerrada ? `Viagem ${label(v.status).toLowerCase()}.` : "Ao concluir, quem não embarcou vira “não compareceu” e as encomendas ficam disponíveis para retirada."}
+          {encerrada ? `Viagem ${label(v.status).toLowerCase()}.` : "Ao concluir, quem não embarcou vira “não compareceu”."}
           {v.motivoCancelamento && <> Motivo: {v.motivoCancelamento}</>}
         </p>
         <div className="flex flex-wrap gap-2">
@@ -49,7 +49,7 @@ export function ViagemControles({ v, proximos, tripulantes }: { v: Viagem; proxi
         )}
       </div>
 
-      <div className="card p-5 xl:col-span-2">
+      {comTripulacao && <div className="card p-5 xl:col-span-2">
         <h2 className="mb-1 font-bold">Tripulação</h2>
         <p className="mb-4 text-sm text-slate-500">Sai impressa no manifesto. O comandante marcado aparece no cabeçalho da viagem.</p>
         <ActionForm action={tripulacaoAction} submit="Salvar tripulação" botaoClassName="btn-ghost">
@@ -74,7 +74,7 @@ export function ViagemControles({ v, proximos, tripulantes }: { v: Viagem; proxi
             <input name="observacao" defaultValue={v.observacao} className="input" placeholder="Ex.: parada técnica em Itacoatiara" />
           </Campo>
         </ActionForm>
-      </div>
+      </div>}
     </div>
   );
 }

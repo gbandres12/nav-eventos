@@ -9,6 +9,7 @@ import { AvancarButton } from "@/components/admin/avancar-button";
 import { Badge } from "@/components/ui";
 import { dateShort, dateTime, label, money, time } from "@/lib/format";
 import { cidade, encomendaPorCodigo, linha, viagem } from "@/lib/data";
+import { getConfig } from "@/lib/data/utils";
 import type { StatusEncomenda } from "@/lib/types";
 
 export const metadata = { title: "Encomenda" };
@@ -93,7 +94,7 @@ export default async function EncomendaDetalhe({ params }: PageProps<"/admin/enc
         <div className="h-fit rounded-2xl border-2 border-dashed border-slate-300 bg-white p-5 print:border-solid">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs font-bold tracking-widest text-slate-500 uppercase">São Tomé Expresso</p>
+              <p className="text-xs font-bold tracking-widest text-slate-500 uppercase">{(await getConfig()).empresa.nome}</p>
               <p className="font-mono text-2xl font-extrabold">{e.codigo}</p>
             </div>
             <QR value={e.codigo} size={84} />

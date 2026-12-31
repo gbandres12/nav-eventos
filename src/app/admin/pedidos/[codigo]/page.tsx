@@ -1,11 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BellRing, ChevronLeft, Printer } from "lucide-react";
-import { BilheteTermico } from "@/components/bilhete-termico";
+import { BellRing, CircleCheck, ChevronLeft, FileText, Printer } from "lucide-react";
+import { ActionForm, Campo } from "@/components/admin/action-form";
+import { EnviarWhatsApp } from "@/components/admin/enviar-whatsapp";
+import { PassagensPedido } from "@/components/admin/passagens-pedido";
 import { CancelarPedido } from "@/components/admin/cancelar-pedido";
 import { ConfirmarPagamento } from "@/components/admin/confirmar-pagamento";
 import { Badge } from "@/components/ui";
-import { pedidoCompleto, pedidoPorCodigo, viasImpressas } from "@/lib/data/pedidos";
+import { poltronasDoPedido } from "@/lib/data/eventos";
+import { receberPedidoAction } from "@/lib/eventos-actions";
+import { origemDoPedido, pedidoCompleto, pedidoPorCodigo, viasImpressas } from "@/lib/data/pedidos";
 import { getConfig } from "@/lib/data/utils";
 import { agenciaDoPedido } from "@/lib/data/agencias-parceiras";
 import { createClient } from "@/lib/supabase/server";
@@ -16,12 +20,13 @@ export const metadata = { title: "Pedido" };
 
 const horasAte = (instante: number) => Math.max(0, Math.floor((instante - Date.now()) / 3_600_000));
 
-export default async function PedidoAdmin({ params }: PageProps<"/admin/pedidos/[codigo]">) {
+export default async function PedidoAdmin({ params, searchParams }: PageProps<"/admin/pedidos/[codigo]">) {
   const op = await garantirAcesso("/admin/pedidos");
   const { codigo } = await params;
   const [p, interno, config] = await Promise.all([pedidoCompleto(codigo), pedidoPorCodigo(codigo), getConfig()]);
   if (!p || !interno) notFound();
-  const vias = await viasImpressas(p.id);
+  const novo = (await searchParams).novo === "1";
+  const [vias, origem, poltronas] = await Promise.all([viasImpressas(p.id), origemDoPedido(codigo), poltronasDoPedido(p.id)]);
   const jaImpresso = [...vias.values()].some((n) => n > 0);
 
   const vendedor = interno.vendedorId
@@ -29,14 +34,15 @@ export default async function PedidoAdmin({ params }: PageProps<"/admin/pedidos/
     : undefined;
   const viaAgencia = p.canal === "AGENCIA" ? await agenciaDoPedido(p.id) : undefined;
   const ativas = p.passagens.filter((x) => x.status === "EMITIDA" || x.status === "RESERVADA");
-  const emitidas = p.passagens.filter((x) => x.status === "EMITIDA" || x.status === "EMBARCADA");
-  const canceladas = p.passagens.filter((x) => x.status === "CANCELADA");
   const gestao = op.papel === "ADMIN" || op.papel === "GERENTE";
   // Mesma regra da função cancelar_pedido: vendedor só cancela o próprio pedido ainda não pago
   const podeCancelar =
     ativas.length > 0 &&
     (p.status === "PAGO" || p.status === "AGUARDANDO_PAGAMENTO") &&
     (gestao || (interno.vendedorId === op.id && p.status === "AGUARDANDO_PAGAMENTO"));
+
+  const meu = gestao || interno.vendedorId === op.id;
+  const vivo = p.status === "PAGO" || p.status === "AGUARDANDO_PAGAMENTO";
 
   const { multaCancelamentoPct, horasCancelamentoSemMulta } = config.valores;
   const primeiraSaida = Math.min(...p.passagens.map((x) => new Date(x.saida).getTime()));
@@ -62,15 +68,42 @@ export default async function PedidoAdmin({ params }: PageProps<"/admin/pedidos/
           {podeCancelar && (
             <CancelarPedido codigo={p.codigo} regra={regra} passagens={ativas.map((x) => ({ id: x.id, nome: x.nome, assento: x.assento, valor: money(x.valor + x.taxaEmbarque) }))} />
           )}
+          {vivo && <EnviarWhatsApp codigo={p.codigo} telefone={p.compradorTelefone} evento={config.empresa.nome} pago={p.status === "PAGO"} />}
+          {vivo && (
+            <a href={`/recibo/${p.codigo}`} target="_blank" rel="noopener" className={p.status === "PAGO" ? "btn-primary" : "btn-ghost"}>
+              <FileText size={16} /> {p.status === "PAGO" ? "Recibo e bilhetes (PDF)" : "Comprovante da reserva (PDF)"}
+            </a>
+          )}
           {p.status === "PAGO" && (
-            <Link href={`/bilhete/${p.codigo}?imprimir=1&voltar=/admin/pedidos/${p.codigo}`} className="btn-primary">
-              <Printer size={16} /> {jaImpresso ? "Reimprimir (2ª via)" : `Imprimir bilhetes (${config.bilhete.larguraMm} mm)`}
+            <Link href={`/bilhete/${p.codigo}?imprimir=1&voltar=/admin/pedidos/${p.codigo}`} className="btn-ghost">
+              <Printer size={16} /> {jaImpresso ? "Reimprimir (2ª via)" : `Bobina ${config.bilhete.larguraMm} mm`}
             </Link>
           )}
         </div>
       </div>
 
-      {p.status === "AGUARDANDO_PAGAMENTO" && (
+      {novo && (
+        <p role="status" className="no-print mb-6 flex items-center gap-2 rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-sm font-medium text-emerald-900">
+          <CircleCheck size={18} /> {p.status === "PAGO" ? "Venda registrada. Os bilhetes estão prontos." : "Reserva feita. As poltronas estão guardadas até você receber ou cancelar."}
+          <Link href="/admin/vender" className="ml-auto font-semibold underline">Nova venda</Link>
+        </p>
+      )}
+
+      {p.status === "AGUARDANDO_PAGAMENTO" && p.canal === "BALCAO" && meu && (
+        <div className="no-print card mb-6 border-amber-300 bg-amber-50 p-5">
+          <h2 className="font-bold">A receber: {money(p.total)}</h2>
+          <ActionForm action={receberPedidoAction} submit="Receber e emitir bilhetes" className="mt-3">
+            <input type="hidden" name="codigo" value={p.codigo} />
+            <Campo label="Forma de pagamento" className="max-w-xs">
+              <select name="metodo" className="input" aria-label="Forma de pagamento">
+                {["PIX", "DINHEIRO", "CARTAO_CREDITO", "CARTAO_DEBITO"].map((m) => <option key={m} value={m}>{label(m)}</option>)}
+              </select>
+            </Campo>
+          </ActionForm>
+        </div>
+      )}
+
+      {p.status === "AGUARDANDO_PAGAMENTO" && p.canal !== "BALCAO" && (
         <div className={`no-print mb-6 rounded-2xl border p-5 ${p.pagamentoInformadoEm ? "border-amber-300 bg-amber-50" : "border-slate-200 bg-white"}`}>
           <p className="flex items-center gap-2 font-semibold">
             <BellRing size={18} />
@@ -92,45 +125,20 @@ export default async function PedidoAdmin({ params }: PageProps<"/admin/pedidos/
       )}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="flex flex-wrap items-start gap-6">
-          {p.status === "PAGO" &&
-            emitidas.map((x) => (
-              <div key={x.id} className="rounded-sm shadow-lg ring-1 ring-slate-200">
-                <BilheteTermico passagem={x} pedido={p} config={config} impressoes={vias.get(x.id) ?? 0} />
-              </div>
-            ))}
-          {p.status !== "PAGO" && ativas.length > 0 && (
-            <div className="card w-full overflow-x-auto">
-              <h2 className="p-5 font-bold">Passagens reservadas</h2>
-              <table className="table-base">
-                <thead><tr><th>Passageiro</th><th>Trecho</th><th>Poltrona</th><th className="text-right">Valor</th></tr></thead>
-                <tbody>
-                  {ativas.map((x) => (
-                    <tr key={x.id}>
-                      <td>{x.nome}<p className="text-xs text-slate-500">{label(x.tipo)} · {x.documento}</p></td>
-                      <td className="whitespace-nowrap">{x.origemCidade} → {x.destinoCidade}<p className="text-xs text-slate-500">{dateTime(x.saida)}</p></td>
-                      <td>{x.assento === "COLO" ? "Colo" : x.assento === "LIVRE" ? "Livre" : x.assento}</td>
-                      <td className="text-right tabular-nums">{money(x.valor + x.taxaEmbarque)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-          {canceladas.length > 0 && (
-            <div className="card w-full overflow-x-auto">
-              <h2 className="p-5 font-bold">Passagens canceladas</h2>
-              <table className="table-base">
-                <thead><tr><th>Passageiro</th><th>Poltrona</th><th className="text-right">Valor</th></tr></thead>
-                <tbody>
-                  {canceladas.map((x) => (
-                    <tr key={x.id}><td>{x.nome}</td><td>{x.assento === "COLO" ? "Colo" : x.assento === "LIVRE" ? "Livre" : x.assento}</td><td className="text-right tabular-nums">{money(x.valor + x.taxaEmbarque)}</td></tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+        <PassagensPedido
+          codigo={p.codigo}
+          mapas={poltronas.mapas}
+          itens={p.passagens.map((x) => {
+            const d = poltronas.passagens[x.id];
+            return {
+              ...x,
+              documento: d?.documento ?? x.documento,
+              viagemId: d?.viagemId ?? "",
+              assentoId: d?.assentoId ?? "",
+              podeTrocar: meu && !!d?.aberta && !!d.assentoId && (x.status === "EMITIDA" || x.status === "RESERVADA"),
+            };
+          })}
+        />
         <aside className="no-print h-fit space-y-6">
           <div className="card p-5 text-sm">
             <h2 className="mb-3 font-bold">Resumo</h2>
@@ -138,6 +146,9 @@ export default async function PedidoAdmin({ params }: PageProps<"/admin/pedidos/
               {[
                 ["Nº do pedido", p.numero],
                 ["Comprador", p.compradorNome],
+                ...(origem?.compradorDocumento ? [["CPF/CNPJ", origem.compradorDocumento]] : []),
+                ...(origem?.pacote ? [["Pacote", origem.pacote]] : []),
+                ...(origem?.caravana ? [["Caravana", origem.caravana]] : []),
                 ["Telefone", p.compradorTelefone],
                 ["E-mail", p.compradorEmail ?? "—"],
                 ["Canal", label(p.canal)],

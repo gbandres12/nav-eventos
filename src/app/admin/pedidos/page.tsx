@@ -53,7 +53,7 @@ export default async function Pedidos({ searchParams }: PageProps<"/admin/pedido
         </Link>
       )}
 
-      <form className="card mb-6 grid items-end gap-3 p-5 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_auto]">
+      <form className="card mb-6 grid items-end gap-3 p-5 sm:grid-cols-2 lg:flex lg:[&>div]:flex-1">
         <div>
           <label className="label" htmlFor="q">Buscar</label>
           <div className="relative">
@@ -61,18 +61,17 @@ export default async function Pedidos({ searchParams }: PageProps<"/admin/pedido
             <input id="q" name="q" defaultValue={q} className="input pl-9" placeholder="Código, nº do pedido, comprador ou telefone" />
           </div>
         </div>
-        <div>
+        {op.setores.includes("AGENCIAS") && <div>
           <label className="label" htmlFor="canal">Canal</label>
           <select id="canal" name="canal" defaultValue={canal} className="input">
             <option value="">Todos</option>
             {CANAIS.map((c) => <option key={c} value={c}>{label(c)}</option>)}
           </select>
-        </div>
+        </div>}
         <div>
           <label className="label" htmlFor="status">Status</label>
           <select id="status" name="status" defaultValue={status} className="input">
             <option value="">Todos</option>
-            <option value="CONFERIR">PIX a conferir</option>
             {STATUS.map((c) => <option key={c} value={c}>{label(c)}</option>)}
           </select>
         </div>
@@ -85,7 +84,7 @@ export default async function Pedidos({ searchParams }: PageProps<"/admin/pedido
         <div className="card overflow-x-auto">
           <table className="table-base">
             <thead>
-              <tr><th>Pedido</th><th>Comprador</th><th>Viagem / trecho</th><th>Pax</th><th>Canal</th><th>Pagamento</th><th className="text-right">Total</th><th>Status</th></tr>
+              <tr><th>Pedido</th><th>Comprador</th><th>Viagem / trecho</th><th>Pessoas</th><th>Canal</th><th>Pagamento</th><th className="text-right">Total</th><th>Status</th></tr>
             </thead>
             <tbody>
               {pedidos.map((p) => {
@@ -104,8 +103,8 @@ export default async function Pedidos({ searchParams }: PageProps<"/admin/pedido
                     <td className="whitespace-nowrap">
                       {r && (
                         <>
-                          <p>{cidadeDaParada(r.linhaId, r.origemOrdem)} → {cidadeDaParada(r.linhaId, r.destinoOrdem)}</p>
-                          <p className="text-xs text-slate-500">{dateShort(r.partida)} · {time(r.partida)}</p>
+                          <p>{cidadeDaParada(r.linhaId, r.origemOrdem)} {r.viagens > 1 ? "⇄" : "→"} {cidadeDaParada(r.linhaId, r.destinoOrdem)}</p>
+                          <p className="text-xs text-slate-500">{dateShort(r.partida)} · {time(r.partida)}{r.viagens > 1 && " · ida e volta"}</p>
                         </>
                       )}
                     </td>

@@ -221,6 +221,8 @@ select is(
 -- ==============================================================================
 -- 5. Testes de Validação de Embarque (validar_embarque)
 -- ==============================================================================
+-- A viagem de teste sai em dois dias: a equipe precisa abrir o embarque antes
+update public.viagens set status = 'EMBARQUE' where id = '44000000-0000-0000-0000-000000000001';
 
 insert into public.passagens (id, empresa_id, pedido_id, viagem_id, assento_id, origem_ordem, destino_ordem, nome, documento, valor, status, qr_token) values
   ('66000000-0000-0000-0000-000000000010', 'e3333333-3333-3333-3333-333333333333', '55000000-0000-0000-0000-000000000010', '44000000-0000-0000-0000-000000000001', 'aa000000-0000-0000-0000-000000000005', 0, 1, 'Passageiro Emitida', '111', 150.00, 'EMITIDA', 'QR-PAGO-EMBARQUE'),
