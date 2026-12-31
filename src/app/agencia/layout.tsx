@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/ui";
 
@@ -6,8 +7,12 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
+export const dynamic = "force-dynamic";
+
+// Só abre com AGENCIA_SESSAO_SECRET configurada; sem ela o portal fica desligado.
 // Página própria, fora do /admin e do site: não carrega sidebar, nem sessão do Supabase Auth
 export default function AgenciaLayout({ children }: { children: ReactNode }) {
+  if (!process.env.AGENCIA_SESSAO_SECRET) redirect("/login");
   return (
     <div className="min-h-screen bg-slate-50">
       <header className="border-b border-slate-200 bg-white">
