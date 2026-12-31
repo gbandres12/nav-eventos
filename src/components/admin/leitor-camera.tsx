@@ -14,11 +14,13 @@ function motivo(e: unknown) {
   return "Não foi possível abrir a câmera. Digite o código do bilhete.";
 }
 
+// Cópia de node_modules/zxing-wasm/dist/reader/zxing_reader.wasm: ao atualizar o pacote, copiar de novo com a versão no nome
+const ARQUIVO = "/zxing-reader-3.1.9.wasm";
+
 /** Leitor ZXing, servido pelo próprio site (por padrão ele viria de um endereço de fora). Só carrega ao abrir a câmera. */
 async function carregarLeitor() {
   const { prepareZXingModule, readBarcodes } = await import("zxing-wasm/reader");
-  const arquivo = new URL("zxing-wasm/reader/zxing_reader.wasm", import.meta.url).href;
-  await prepareZXingModule({ overrides: { locateFile: () => arquivo }, fireImmediately: true });
+  await prepareZXingModule({ overrides: { locateFile: () => ARQUIVO }, fireImmediately: true });
   return async (imagem: ImageData) => (await readBarcodes(imagem, { formats: ["QRCode"], maxNumberOfSymbols: 1 }))[0]?.text.trim();
 }
 
