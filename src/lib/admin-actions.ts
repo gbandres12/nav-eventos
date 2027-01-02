@@ -159,6 +159,15 @@ export async function ajustarViagemEventoAction(_: Estado, form: FormData): Prom
   return concluir(await gestaoViagens.ajustarViagemEvento({ id: s("id"), dia: s("dia"), hora: s("hora"), valor: n("valor") }), "Viagem atualizada. O preço novo vale para as próximas vendas.");
 }
 
+export async function trocarLanchaAction(_: Estado, form: FormData): Promise<Estado> {
+  const a = await exigirPapel("ADMIN");
+  if (a.erro) return { erro: a.erro };
+  const { s } = leitor(form);
+  const r = await gestaoViagens.trocarLancha(s("id"), s("embarcacaoId"));
+  const mudaram = r.ok ? r.mudaram.map((m) => `${m.nome} (${m.de} → ${m.para})`).join(", ") : "";
+  return concluir(r, `Lancha trocada. ${mudaram ? `Mudaram de poltrona: ${mudaram}.` : "Ninguém mudou de poltrona."}`);
+}
+
 export async function viagemAvulsaAction(_: Estado, form: FormData): Promise<Estado> {
   const a = await exigirPapel("ADMIN");
   if (a.erro) return { erro: a.erro };

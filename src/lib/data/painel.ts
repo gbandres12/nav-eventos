@@ -1,4 +1,5 @@
 import "server-only";
+import { lugaresAVenda, ocupacao } from "../lotacao";
 import { createClient } from "../supabase/server";
 import { localDayKey } from "../format";
 import { embarcacoes as listarEmbarcacoes } from "./catalogo";
@@ -74,9 +75,9 @@ export async function proximasViagensPainel(limite = 5) {
   return Promise.all(
     (data ?? []).map(async (row) => {
       const v = mapViagem(row);
-      const capacidade = embarcacoes.find((e) => e.id === v.embarcacaoId)?.capacidadePassageiros ?? 0;
+      const capacidade = lugaresAVenda(embarcacoes.find((e) => e.id === v.embarcacaoId));
       const maior = Math.max(0, ...(await passageirosPorSegmento(v)));
-      return { viagem: v, ocupados: maior, capacidade, pct: capacidade ? Math.round((maior / capacidade) * 100) : 0 };
+      return { viagem: v, ocupados: maior, capacidade, pct: ocupacao(maior, capacidade) };
     }),
   );
 }

@@ -59,7 +59,7 @@ export async function lugaresLivres(v: Viagem, origem: number, destino: number) 
   const e = allEmbarcacoes.find(x => x.id === v.embarcacaoId)!;
   if (!e.assentoLivre) {
     const ocupados = await assentosOcupados(v.id, origem, destino);
-    return e.assentos.length - ocupados.size;
+    return Math.max(0, e.assentos.length - ocupados.size);
   }
   const seg = (await passageirosPorSegmento(v)).slice(origem, destino);
   return Math.max(0, e.capacidadePassageiros - Math.max(0, ...seg));

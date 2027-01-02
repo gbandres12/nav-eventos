@@ -92,7 +92,12 @@ export async function salvarEmbarcacao(d: DadosEmbarcacao): Promise<Resultado<{ 
     if (pico > d.capacidadePassageiros)
       return falha(`Há viagem programada com ${pico} passageiros num trecho; a lotação não pode ficar abaixo disso.`);
     if (d.status !== "ATIVA" && pico > 0)
-      return falha("Há viagens programadas com passagens vendidas nesta embarcação. Troque a embarcação dessas viagens antes.");
+      return falha("Há viagens programadas com passagens vendidas nesta lancha. Abra cada viagem e use “Trocar a lancha desta viagem” antes.");
+    if (pico > 0 && d.assentoLivre !== undefined) {
+      const { data: antes } = await supabase.from("embarcacoes").select("assento_livre").eq("id", d.id).maybeSingle();
+      if (antes && antes.assento_livre !== d.assentoLivre)
+        return falha("Há passagens vendidas nesta lancha: não dá para mudar entre assento livre e poltrona numerada agora.");
+    }
     const { data, error } = await supabase.from("embarcacoes").update(campos).eq("id", d.id).select("id");
     if (error) return falha(error.message);
     if (!data?.length) return semPermissao("o administrador");

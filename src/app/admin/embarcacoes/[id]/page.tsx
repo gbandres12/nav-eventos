@@ -45,6 +45,11 @@ export default async function EditarEmbarcacao({ params, searchParams }: PagePro
             O mapa tem {e.assentos.length} poltronas, mas a lotação cadastrada é {e.capacidadePassageiros}: a venda para quando atinge a lotação.
           </p>
         )}
+        {!e.assentoLivre && e.assentos.length > 0 && e.assentos.length < e.capacidadePassageiros && (
+          <p className="mb-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+            A lotação é {e.capacidadePassageiros}, mas o mapa tem só {e.assentos.length} poltronas: a venda para em {e.assentos.length} passageiros (fora criança de colo). Se faltam poltronas, aumente as fileiras, pinte as novas e salve o mapa.
+          </p>
+        )}
         {e.assentoLivre ? <p className="text-sm text-slate-500">Esta lancha usa assento livre, sem poltrona numerada.</p> : <EditorMapa embarcacaoId={e.id} assentos={e.assentos} colunasIniciais={e.colunasMapa} comodos={cms.filter((c) => c.ativo).map(({ id, nome, cor, acrescimo }) => ({ id, nome, cor, acrescimo }))} />}
       </div>
 

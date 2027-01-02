@@ -6,15 +6,17 @@ import { ajustarViagemEventoAction } from "@/lib/admin-actions";
 import { SeatMap } from "@/components/seat-map";
 import { PrintButton } from "@/components/print-button";
 import { Badge, OccupancyBar, PageHeader, Stat } from "@/components/ui";
+import { TrocarLancha } from "@/components/admin/trocar-lancha";
 import { ViagemControles } from "@/components/admin/viagem-controles";
 import { PisosAgenciaForm } from "@/components/admin/pisos-agencia-form";
 import { CATEGORIAS_PISO, pisosDaViagem, vendasDeAgenciasNaViagem } from "@/lib/data/agencias-parceiras";
 import { operadorAtual, garantirAcesso } from "@/lib/sessao";
-import { embarcacao as buscarEmbarcacao, linha as buscarLinha } from "@/lib/data/catalogo";
+import { embarcacao as buscarEmbarcacao, embarcacoes as listarEmbarcacoes, linha as buscarLinha } from "@/lib/data/catalogo";
 import { tripulantes as listarTripulantes } from "@/lib/data/frota";
 import { horarioParada, mapaComodos, paradaInfo } from "@/lib/data/utils";
 import { assentosOcupados } from "@/lib/data/viagens";
 import { detalheViagem, proximosStatus } from "@/lib/data/viagens-gestao";
+import { lugaresAVenda, ocupacao } from "@/lib/lotacao";
 import { dateShort, label, localDayKey, longDay, money, time } from "@/lib/format";
 
 export const metadata = { title: "Viagem" };
@@ -42,7 +44,9 @@ export default async function ViagemDetalhe({ params, searchParams }: PageProps<
   // Quem embarca e desembarca em cada parada: explica por que a lotação muda entre os trechos
   const embarcamEm = (o: number) => ativas.filter((p) => p.origemOrdem === o).length;
   const desembarcamEm = (o: number) => ativas.filter((p) => p.destinoOrdem === o).length;
-  const cap = e.capacidadePassageiros;
+  const cap = lugaresAVenda(e);
+  const podeTrocar = op.papel === "ADMIN" && (v.status === "PROGRAMADA" || v.status === "EMBARQUE");
+  const outras = podeTrocar ? (await listarEmbarcacoes()).filter((x) => x.id !== e.id && x.status === "ATIVA") : [];
   const nomes = Object.fromEntries(ativas.filter((p) => p.assentoId && p.origemOrdem <= seg && p.destinoOrdem > seg).map((p) => [p.assentoId!, p.nome]));
   const receita = d.manifesto.filter((p) => p.status !== "RESERVADA").reduce((s, p) => s + p.valor, 0);
   const embarcados = d.manifesto.filter((p) => p.status === "EMBARCADA").length;
@@ -76,7 +80,7 @@ export default async function ViagemDetalhe({ params, searchParams }: PageProps<
 
       <div className="no-print grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Passageiros" value={ativas.length} hint={`${embarcados} embarcados`} />
-        <Stat label="Lotação máxima" value={`${cap ? Math.round((pico / cap) * 100) : 0}%`} hint={`${pico} de ${cap} no trecho mais cheio`} />
+        <Stat label="Ocupação" value={`${ocupacao(pico, cap)}%`} hint={`${pico} passageiros, ${cap} lugares à venda`} />
         <Stat label="Receita de passagens" value={money(receita)} />
         {op.setores.includes("ENCOMENDAS") && <Stat label="Encomendas" value={d.encomendas.length} hint={`${d.encomendas.reduce((s, x) => s + x.pesoKg, 0).toLocaleString("pt-BR")} kg`} />}
       </div>
@@ -117,7 +121,7 @@ export default async function ViagemDetalhe({ params, searchParams }: PageProps<
                 <td className="text-right tabular-nums">{i === 0 ? "—" : desembarcamEm(i)}</td>
                 <td className="text-right font-bold tabular-nums">{n}</td>
                 <td className="text-right tabular-nums">{Math.max(0, cap - n)}</td>
-                <td><OccupancyBar pct={cap ? Math.min(100, Math.round((n / cap) * 100)) : 0} /></td>
+                <td><OccupancyBar pct={ocupacao(n, cap)} /></td>
               </tr>
             ))}
           </tbody>
@@ -142,7 +146,7 @@ export default async function ViagemDetalhe({ params, searchParams }: PageProps<
         </div>
         {e.assentos.length > 0 && <SeatMap assentos={e.assentos} colunas={e.colunasMapa} ocupados={[...ocupadosSeg]} labels={nomes} comodos={comodos} />}
         <p className="mt-2 text-xs text-slate-500">
-          Passe o mouse sobre a poltrona para ver o passageiro. {ocupadosSeg.size} poltronas ocupadas neste trecho
+          {ocupadosSeg.size} poltronas ocupadas neste trecho
           {porSegmento[seg] > ocupadosSeg.size && ` + ${porSegmento[seg] - ocupadosSeg.size} criança(s) de colo`}.
         </p>
       </div>
@@ -154,6 +158,8 @@ export default async function ViagemDetalhe({ params, searchParams }: PageProps<
           tripulantes={tripulantes.filter((t) => t.ativo)}
         />
       )}
+
+      {podeTrocar && <TrocarLancha viagemId={v.id} atual={e.nome} lanchas={outras.map((x) => ({ id: x.id, nome: x.nome, lugares: lugaresAVenda(x) }))} vendidas={ativas.length} />}
 
       {gestor && op.setores.includes("AGENCIAS") && (
         <div className="no-print card mt-6 p-5">
@@ -207,7 +213,7 @@ export default async function ViagemDetalhe({ params, searchParams }: PageProps<
         ) : (
           <table className="table-base">
             <thead>
-              <tr><th>#</th><th>Poltrona</th><th>Passageiro</th><th>Documento</th><th>Tipo</th><th>Embarque</th><th>Desembarque</th><th>Pedido</th><th>Status</th></tr>
+              <tr><th>#</th><th>Poltrona</th><th>Passageiro</th><th>Documento</th><th>Nascimento</th><th>Tipo</th><th>Embarque</th><th>Desembarque</th><th>Pedido</th><th>Status</th></tr>
             </thead>
             <tbody>
               {d.manifesto.map((p, i) => (
@@ -216,6 +222,7 @@ export default async function ViagemDetalhe({ params, searchParams }: PageProps<
                   <td className="font-bold">{p.assento}</td>
                   <td className="font-medium whitespace-nowrap">{p.nome}</td>
                   <td className="font-mono text-xs">{p.documento}</td>
+                  <td className="whitespace-nowrap tabular-nums">{p.nascimento ? p.nascimento.slice(0, 10).split("-").reverse().join("/") : "—"}</td>
                   <td>{label(p.tipo)}</td>
                   <td>{paradas[p.origemOrdem]?.cidade.nome}</td>
                   <td>{paradas[p.destinoOrdem]?.cidade.nome}</td>

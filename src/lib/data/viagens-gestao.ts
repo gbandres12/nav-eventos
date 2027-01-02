@@ -56,6 +56,7 @@ export type LinhaManifesto = {
   id: string;
   nome: string;
   documento: string;
+  nascimento?: string;
   tipo: TipoPassageiro;
   status: StatusPassagem;
   origemOrdem: number;
@@ -70,6 +71,7 @@ type PassagemRow = {
   id: string;
   nome: string;
   documento: string;
+  nascimento: string | null;
   tipo: TipoPassageiro;
   status: StatusPassagem;
   origem_ordem: number;
@@ -87,7 +89,7 @@ export async function detalheViagem(id: string) {
   const [{ data: pas }, { data: escala }, { data: encomendas }] = await Promise.all([
     supabase
       .from("passagens")
-      .select("id, nome, documento, tipo, status, origem_ordem, destino_ordem, valor, assento_id, assento:assentos(codigo), pedido:pedidos(codigo)")
+      .select("id, nome, documento, nascimento, tipo, status, origem_ordem, destino_ordem, valor, assento_id, assento:assentos(codigo), pedido:pedidos(codigo)")
       .eq("viagem_id", id)
       .neq("status", "CANCELADA")
       .order("origem_ordem")
@@ -102,6 +104,7 @@ export async function detalheViagem(id: string) {
     id: p.id,
     nome: p.nome,
     documento: p.documento,
+    nascimento: p.nascimento ?? undefined,
     tipo: p.tipo,
     status: p.status,
     origemOrdem: p.origem_ordem,
@@ -232,6 +235,11 @@ export async function criarViagensEvento(d: { embarcacaoId: string; duracaoMin: 
     payload: { embarcacao_id: d.embarcacaoId, duracao_min: d.duracaoMin, origem: d.origem, destino: d.destino, ida: trecho(d.ida), volta: trecho(d.volta) },
   });
   return error ? falha(error.message) : { ok: true };
+}
+
+export async function trocarLancha(viagemId: string, embarcacaoId: string): Promise<Resultado<{ mudaram: { nome: string; de: string; para: string }[] }>> {
+  const { data, error } = await (await banco()).rpc("trocar_lancha_viagem", { p_viagem_id: viagemId, p_embarcacao_id: embarcacaoId });
+  return error ? falha(error.message) : { ok: true, mudaram: data.mudaram };
 }
 
 export async function ajustarViagemEvento(d: { id: string; dia: string; hora: string; valor: number }): Promise<Resultado> {

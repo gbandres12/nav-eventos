@@ -7,7 +7,7 @@ import { salvarMapaAction, type Estado } from "@/lib/admin-actions";
 import type { Assento, TipoAssento } from "@/lib/types";
 
 type Celula = { codigo: string; tipo: TipoAssento; comodoId?: string };
-type Pincel = TipoAssento | "VAZIO";
+type Pincel = TipoAssento | "VAZIO" | "CODIGO";
 type ComodoOpcao = { id: string; nome: string; cor: string; acrescimo: number };
 
 const COR: Record<string, string> = {
@@ -39,13 +39,20 @@ export function EditorMapa({ embarcacaoId, assentos, colunasIniciais, comodos }:
     return f <= fileiras && c < colunas;
   }).length;
 
+  /** Primeira letra que ninguém usa na fileira (repetir código impediria salvar) */
+  function codigoLivre(x: Record<string, Celula>, f: number) {
+    const usados = new Set(Object.values(x).map((cel) => cel.codigo));
+    return [...LETRAS].map((l) => `${f}${l}`).find((cod) => !usados.has(cod)) ?? `${f}X`;
+  }
+
   function pintar(f: number, c: number) {
+    if (pincel === "CODIGO") return renomear(f, c);
     const k = `${f}-${c}`;
     setEstado(undefined);
     setCelulas((x) => {
       const n = { ...x };
       if (pincel === "VAZIO") delete n[k];
-      else n[k] = { codigo: x[k]?.codigo ?? `${f}${LETRAS[c]}`, tipo: pincel, comodoId: comodoId || undefined };
+      else n[k] = { codigo: x[k]?.codigo ?? codigoLivre(x, f), tipo: pincel, comodoId: comodoId || undefined };
       return n;
     });
   }
@@ -110,8 +117,8 @@ export function EditorMapa({ embarcacaoId, assentos, colunasIniciais, comodos }:
         </div>
         <div>
           <label className="label">Pincel</label>
-          <div className="flex gap-1 rounded-xl bg-slate-100 p-1">
-            {([["POLTRONA", "Poltrona"], ["POLTRONA_JANELA", "Janela"], ["ESPECIAL", "Preferencial"], ["VAZIO", "Corredor"]] as [Pincel, string][]).map(([v, l]) => (
+          <div className="flex flex-wrap gap-1 rounded-xl bg-slate-100 p-1">
+            {([["POLTRONA", "Poltrona"], ["POLTRONA_JANELA", "Janela"], ["ESPECIAL", "Preferencial"], ["VAZIO", "Corredor"], ["CODIGO", "Mudar número"]] as [Pincel, string][]).map(([v, l]) => (
               <button key={v} type="button" onClick={() => setPincel(v)} className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${pincel === v ? "bg-white text-rio-800 shadow" : "text-slate-500"}`}>
                 {v === "VAZIO" && <Eraser size={12} className="mr-1 inline" />}
                 {l}
@@ -141,8 +148,7 @@ export function EditorMapa({ embarcacaoId, assentos, colunasIniciais, comodos }:
                     key={c}
                     type="button"
                     onClick={() => pintar(f, c)}
-                    onDoubleClick={() => renomear(f, c)}
-                    title={cel ? `${cel.codigo} · clique para pintar, duplo clique para renomear` : "Vazio (corredor) · clique para pintar"}
+                    title={cel ? cel.codigo : "Vazio (corredor)"}
                     className={`flex h-8 w-8 items-center justify-center rounded-md border text-[9px] font-bold transition ${
                       cel ? `${COR[cor.get(cel.comodoId ?? "") ?? "slate"]} ${cel.tipo === "ESPECIAL" ? "ring-2 ring-rio-500" : ""} ${cel.tipo === "POLTRONA_JANELA" ? "rounded-t-lg" : ""}` : "border-dashed border-slate-200 text-slate-300 hover:border-rio-300"
                     }`}
@@ -157,7 +163,7 @@ export function EditorMapa({ embarcacaoId, assentos, colunasIniciais, comodos }:
         </div>
       </div>
       <p className="mt-2 text-xs text-slate-500">
-        Clique para aplicar o pincel; duplo clique para renomear (ex.: CAM1 para camarote). Anel azul = preferencial; canto arredondado = janela; cor = cômodo.
+        Escolha o pincel e toque nas poltronas. “Mudar número” troca o código (ex.: 12A). Anel azul = preferencial; canto arredondado = janela; cor = cômodo.
       </p>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
